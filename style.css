@@ -149,7 +149,7 @@ em{font-style:italic}
 .bp-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .bp-head{position:absolute;left:var(--pad);top:clamp(96px,13vh,140px);z-index:4}
 .bp-head .eyebrow{color:var(--red2);margin-bottom:18px}
-.bp-head h2{font-weight:800;font-size:clamp(40px,5vw,86px);line-height:.95;letter-spacing:-.04em}
+.bp-head h2{font-weight:800;font-size:clamp(40px,4.4vw,72px);line-height:.95;letter-spacing:-.04em}
 .bp-head h2 em{font-family:var(--serif);font-weight:400;color:var(--red)}
 .bp-steps{position:absolute;left:var(--pad);bottom:clamp(70px,13vh,140px);width:min(40vw,520px);height:240px;z-index:4}
 .step{position:absolute;inset:0}
@@ -351,3 +351,68 @@ footer{background:var(--white);padding:clamp(70px,8vw,110px) 0 40px;overflow:hid
   .float,.scroll-cue i{animation:none}
   .hero{height:auto}.hero-pin{position:relative;height:100svh}
 }
+
+/* ================= v2: collage layer + floss story ================= */
+:root{--hand:"Caveat","Comic Sans MS",cursive}
+.pre .hero-copy,.pre .zoom-in{visibility:hidden}
+.eyebrow{display:inline-block;background:#fbfaf5 url(img/paper.jpg);color:var(--ink);padding:10px 18px 9px;transform:rotate(-2.2deg);letter-spacing:.2em;font-size:12.5px;margin-left:-4px}
+.eyebrow::before,.eyebrow::after{display:none!important}
+.care-head .eyebrow{transform:rotate(1.8deg)}
+.bp-head .eyebrow,.inside .eyebrow,.cta .eyebrow{color:var(--ink)}
+.tape{position:absolute;z-index:5;width:118px;height:32px;background:rgba(244,233,204,.86) repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 3px,transparent 3px 7px);box-shadow:0 1px 3px rgba(60,40,0,.12);clip-path:polygon(3% 0,97% 4%,100% 22%,96% 42%,100% 63%,97% 100%,4% 96%,0 78%,4% 55%,0 33%);pointer-events:none}
+.wb-art .t1{left:18%;top:4%;transform:rotate(-24deg)}
+.pay-art .t2{left:30%;top:-2%;transform:rotate(8deg)}
+.frame-wrap .t3{right:14%;top:6%;transform:rotate(18deg);z-index:6}
+.note{position:absolute;z-index:5;display:flex;align-items:flex-start;gap:4px;font:700 clamp(24px,2.1vw,32px)/1 var(--hand);color:var(--ink);pointer-events:none;animation:boil 1.2s steps(1) infinite}
+.note svg{width:clamp(70px,7vw,110px);overflow:visible;margin-top:8px}
+.note path,.scrib path{fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.n-hero{left:41%;top:72%;transform:rotate(-7deg);color:var(--red)}
+.n-hero svg{transform:scaleX(-1) rotate(-20deg);order:-1}
+.n-bp{left:-36%;top:44%;color:var(--ink)}
+.n-dr{right:-4%;top:-8%;color:var(--red);flex-direction:row-reverse}
+.scrib{display:block;width:62%;height:auto;margin:-2px 0 0 -4px;color:var(--yellow);overflow:visible}
+.s-under path{stroke-width:5}
+.hand{font:700 clamp(24px,2vw,30px)/1.1 var(--hand);color:var(--red)}
+em.circ{position:relative;display:inline-block}
+em.circ::after{content:"";position:absolute;inset:-12% -14% -8%;border:3px solid #fff;border-radius:52% 44% 56% 42%/58% 46% 54% 44%;transform:rotate(-5deg);animation:boil 1.4s steps(1) infinite}
+@keyframes boil{0%{rotate:0deg;translate:0 0}33%{rotate:.8deg;translate:1px -1px}66%{rotate:-.6deg;translate:-1px 1px}}
+.boil{animation:boil 1s steps(1) infinite}
+.chatter{animation:chatter .5s steps(2) infinite}
+@keyframes chatter{0%{rotate:-2deg;translate:0 0}50%{rotate:2deg;translate:0 -3px}}
+.bob{animation:bob 4.5s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-14px) rotate(2deg)}}
+.zoom .sun{animation:spin 40s linear infinite}
+@keyframes spin{to{rotate:360deg}}
+.zoom .rays{animation:rays 1.6s steps(1) infinite}
+@keyframes rays{0%{scale:1}50%{scale:1.08}}
+.wb-art .sun,.sed-art .sun,.cta-art .sun{animation:breathe 6s ease-in-out infinite}
+@keyframes breathe{50%{scale:1.05}}
+
+/* blueprint as a pinned collage around the 3D tooth */
+.bp-stage{left:auto;right:calc(27.5vw - min(22vw,330px));width:min(44vw,660px)}
+.bp-stage .disc{position:absolute;inset:6%;background:#fbfaf5 url(img/paper.jpg)}
+.bp-stage .ring.r{width:20%;left:2%;right:auto;top:18%;background:var(--red)}
+.pola{position:absolute;margin:0;width:33%;background:#fbfaf5 url(img/paper.jpg);padding:8px 8px 0;box-shadow:0 18px 30px -14px rgba(60,40,0,.45);z-index:3}
+.pola img{width:100%;aspect-ratio:1;object-fit:contain;background:#efe9dc}
+.pola figcaption{font:700 26px/1 var(--hand);color:var(--red);text-align:center;padding:8px 0 10px}
+.pola .tape{left:50%;top:-14px;width:80px;height:26px;margin-left:-40px;transform:rotate(-6deg)}
+.p1{left:6%;top:-12%;width:27%;rotate:-9deg}
+.p2{right:-6%;top:-2%;width:28%;rotate:7deg}
+.p3{left:-12%;bottom:-2%;width:30%;rotate:5deg}
+.bp-rail{gap:14px}
+.bp-rail .kt{background:url(img/kraft.jpg);color:#2c1d0c;font:700 24px/1 var(--hand);letter-spacing:0;text-transform:none;padding:10px 16px 12px;opacity:.55;transition:opacity .4s,transform .5s var(--ease)}
+.bp-rail .kt::before{display:none}
+.bp-rail .kt:nth-child(2){rotate:3deg}.bp-rail .kt:nth-child(1){rotate:-3deg}.bp-rail .kt:nth-child(3){rotate:-1deg}
+.bp-rail .kt.on{opacity:1;transform:translateY(-6px)}
+.card{box-shadow:none;overflow:visible}
+.card .tape{left:50%;top:4px;width:90px;height:28px;margin-left:-45px;transform:rotate(-4deg)}
+.care-foot{margin-top:6px}
+@media (max-width:760px){
+  .n-hero{left:auto;right:6%;top:46%;font-size:22px}
+  .n-bp{left:2%;top:auto;bottom:-20%}
+  .bp-stage{right:auto;margin:40px auto 110px;width:80vw}
+  .p1{left:-6%}.p2{right:-4%}.p3{left:-2%}
+  .bp-rail{display:flex;position:relative;right:auto;bottom:auto;padding:0 var(--pad);margin-top:30px}
+  .n-dr{right:0;top:-12%}
+}
+@media (prefers-reduced-motion:reduce){.note,.boil,.chatter,.bob,em.circ::after,.zoom .sun,.zoom .rays{animation:none}}

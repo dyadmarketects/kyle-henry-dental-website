@@ -7,6 +7,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isMobile = () => innerWidth <= 760;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp01 = v => Math.min(1, Math.max(0, v));
 
 /* ---------------- smooth scroll ---------------- */
 let lenis = null;
@@ -15,7 +16,6 @@ if (!RM && window.Lenis) {
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add(t => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
-  lenis.stop();
 }
 const goTo = (sel) => {
   const el = sel === '#top' ? 0 : $(sel);
@@ -23,6 +23,28 @@ const goTo = (sel) => {
   else (el === 0 ? scrollTo(0, 0) : el.scrollIntoView());
 };
 $$('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); goTo(a.dataset.go); }));
+
+/* ---------------- torn paper edges ---------------- */
+function tear(el, amp = 3, step = 9) {
+  const W = el.offsetWidth, H = el.offsetHeight; if (!W || !H) return;
+  const ax = amp / W * 100, ay = amp / H * 100, pts = [], r = Math.random;
+  for (let x = 0; x < W; x += step * (0.4 + r())) pts.push(`${(x / W * 100).toFixed(2)}% ${(r() * ay).toFixed(2)}%`);
+  for (let y = 0; y < H; y += step * 1.6 * (0.4 + r())) pts.push(`${(100 - r() * ax).toFixed(2)}% ${(y / H * 100).toFixed(2)}%`);
+  for (let x = W; x > 0; x -= step * (0.4 + r())) pts.push(`${(x / W * 100).toFixed(2)}% ${(100 - r() * ay).toFixed(2)}%`);
+  for (let y = H; y > 0; y -= step * 1.6 * (0.4 + r())) pts.push(`${(r() * ax).toFixed(2)}% ${(y / H * 100).toFixed(2)}%`);
+  el.style.clipPath = `polygon(${pts.join(',')})`;
+}
+function tearCircle(el, jag = 2.2, n = 90) {
+  const pts = [];
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, rr = 49 - Math.random() * jag; pts.push(`${(50 + rr * Math.cos(a)).toFixed(2)}% ${(50 + rr * Math.sin(a)).toFixed(2)}%`); }
+  el.style.clipPath = `polygon(${pts.join(',')})`;
+}
+const tearAll = () => {
+  $$('.eyebrow').forEach(el => tear(el, 3, 7));
+  $$('.kt').forEach(el => tear(el, 3, 6));
+  $$('.card').forEach(el => tear(el, 5, 12));
+  $$('.bp-stage .disc').forEach(el => tearCircle(el));
+};
 
 /* ---------------- text splitting ---------------- */
 function splitWords(el, chars = false) {
@@ -34,15 +56,12 @@ function splitWords(el, chars = false) {
           if (!part) return;
           if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
           const w = document.createElement('span'); w.className = 'w';
-          if (chars) {
-            [...part].forEach(ch => { const c = document.createElement('span'); c.className = 'wi'; c.textContent = ch; w.appendChild(c); });
-          } else {
-            const i = document.createElement('span'); i.className = 'wi'; i.textContent = part; w.appendChild(i);
-          }
+          if (chars) [...part].forEach(ch => { const c = document.createElement('span'); c.className = 'wi'; c.textContent = ch; w.appendChild(c); });
+          else { const i = document.createElement('span'); i.className = 'wi'; i.textContent = part; w.appendChild(i); }
           frag.appendChild(w);
         });
         n.replaceWith(frag);
-      } else if (n.nodeType === 1 && n.tagName !== 'BR') walk(n);
+      } else if (n.nodeType === 1 && n.tagName !== 'BR' && !n.classList.contains('circ')) walk(n);
     });
   };
   walk(el);
@@ -53,6 +72,9 @@ $$('[data-csplit] .l').forEach(el => splitWords(el, true));
 $$('[data-words]').forEach(el => {
   el.innerHTML = el.textContent.trim().split(/\s+/).map(w => `<span class="qw">${w.replace(/[&<>]/g, '')}</span>`).join(' ');
 });
+
+/* hand-drawn strokes */
+const strokes = (root) => $$('path', root).map(p => { const L = p.getTotalLength(); gsap.set(p, { strokeDasharray: L, strokeDashoffset: L }); return p; });
 
 /* ---------------- 3D ---------------- */
 const canvas = $('#gl');
@@ -71,19 +93,12 @@ const rim = new THREE.PointLight(0xffc94a, 30, 20); rim.position.set(-3, 1, 2); 
 scene.add(new THREE.AmbientLight(0xffffff, 0.35));
 
 const viewH = () => 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-function resize() {
-  renderer.setSize(innerWidth, innerHeight, false);
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-}
+const k = () => viewH() / innerHeight;                     // world units per css px
+const N = (x, y, z = 0) => { const h = viewH(), w = h * camera.aspect; return new THREE.Vector3(x * w / 2, y * h / 2, z); };
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
 resize();
 
-// state in screen space: x,y in -1..1, s = height as fraction of viewport
-const S = {
-  hero: { x: innerWidth <= 760 ? .62 : .66, y: innerWidth <= 760 ? .2 : -.42, s: 0, ry: 0, rx: .2 },
-  tooth: { x: .3, y: 0, s: 0, ry: 0, rx: .1 },
-  imp: { x: .45, y: 0, s: 0, ry: 0, rx: .15 },
-  spin: 0, impSpin: 0,
-};
+const S = { tooth: { x: .45, y: 0, s: 0, ry: 0, rx: .1 }, imp: { x: .5, y: 0, s: 0, ry: 0, rx: .15 }, spin: 0, impSpin: 0 };
 const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
 addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = -(e.clientY / innerHeight * 2 - 1); }, { passive: true });
 
@@ -100,38 +115,181 @@ function prep(gltf, isTooth) {
   obj.traverse(o => {
     if (!o.isMesh) return;
     const m = o.material;
-    if (isTooth) {
-      o.material = new THREE.MeshPhysicalMaterial({ map: m.map || null, color: m.map ? 0xffffff : 0xf7f3ec, roughness: .26, metalness: 0, clearcoat: 1, clearcoatRoughness: .12, sheen: .4, sheenColor: new THREE.Color(0xfff4e0), envMapIntensity: 1.1 });
-    } else {
-      m.envMapIntensity = 1.4; if (m.transmission) m.transmission = 0;
-    }
+    if (isTooth) o.material = new THREE.MeshPhysicalMaterial({ map: m.map || null, color: m.map ? 0xffffff : 0xf7f3ec, roughness: .26, metalness: 0, clearcoat: 1, clearcoatRoughness: .12, sheen: .4, sheenColor: new THREE.Color(0xfff4e0), envMapIntensity: 1.1 });
+    else { m.envMapIntensity = 1.4; if (m.transmission) m.transmission = 0; }
   });
   return g;
 }
 const loadGLB = (url) => new Promise(res => loader.load(url, res, undefined, () => res(null)));
-const modelsReady = Promise.all([loadGLB('assets/tooth.glb'), loadGLB('assets/implant.glb')]).then(([t, i]) => {
+Promise.all([loadGLB('assets/tooth.glb'), loadGLB('assets/implant.glb')]).then(([t, i]) => {
   if (t) holder.tooth.add(prep(t, true));
   if (i) holder.imp.add(prep(i, false));
 });
 
 function place(group, st, extraRy, t, bob) {
   const h = viewH(), w = h * camera.aspect;
-  const vis = st.s > .002;
-  group.visible = vis;
-  if (!vis) return;
-  group.position.set(st.x * w / 2 + mouse.sx * .15, st.y * h / 2 + Math.sin(t * 1.1 + bob) * .06 + mouse.sy * .1, 0);
+  group.visible = st.s > .002;
+  if (!group.visible) return;
+  group.position.set(st.x * w / 2 + mouse.sx * .12, st.y * h / 2 + Math.sin(t * 1.1 + bob) * .05 + mouse.sy * .08, 0);
   group.scale.setScalar(st.s * h);
-  group.rotation.set(st.rx + mouse.sy * -.25, st.ry + extraRy + mouse.sx * .45, Math.sin(t * .7 + bob) * .06);
+  group.rotation.set(st.rx + mouse.sy * -.2, st.ry + extraRy + mouse.sx * .35, Math.sin(t * .7 + bob) * .05);
 }
+
+/* ---------------- FLOSS: one white strand that threads the story ---------------- */
+const flossMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .3, metalness: 0, clearcoat: .9, clearcoatRoughness: .18, sheen: 1, sheenColor: new THREE.Color(0xffffff), emissive: 0xffffff, emissiveIntensity: .14 });
+const shadowMat = new THREE.MeshBasicMaterial({ color: 0x2a0606, transparent: true, opacity: .17, depthWrite: false });
+const RAD = 10, strands = [];
+function strand(cfg) { const s = { hi: 0, hs: 0, tail: 0, r: .042, ...cfg, grp: new THREE.Group() }; scene.add(s.grp); strands.push(s); return s; }
+function build(s) {
+  if (s.geo) s.geo.dispose();
+  s.grp.clear();
+  const pts = s.pts();
+  const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', .5);
+  const len = curve.getLength();
+  s.segs = Math.max(80, Math.round(len * 46));
+  s.geo = new THREE.TubeGeometry(curve, s.segs, s.r, RAD, false);
+  // arc-length fraction at each control point (for syncing scroll to path landmarks)
+  const L = curve.getLengths(400), n = pts.length;
+  s.at = (i) => L[Math.round(i / (n - 1) * 400)] / L[400];
+  if (s.sgeo) s.sgeo.dispose();
+  s.sgeo = s.geo.clone();
+  s.shCut = s.segs; for (let i = 0; i <= s.segs; i++) if (curve.getPointAt(i / s.segs).z > 1.6) { s.shCut = i; break; }
+  const m = new THREE.Mesh(s.geo, flossMat), sh = new THREE.Mesh(s.sgeo, shadowMat);
+  sh.position.set(.07, -.1, -.4); sh.renderOrder = -1;
+  s.grp.add(sh, m);
+  if (s.onBuild) s.onBuild(s);
+}
+function drawStrand(s) {
+  const per = RAD * 6, head = clamp01(Math.max(s.hi, s.hs)), tail = clamp01(s.tail);
+  const h = Math.round(head * s.segs), t = Math.min(h, Math.round(tail * s.segs));
+  s.geo.setDrawRange(t * per, (h - t) * per);
+  const sh = Math.min(h, s.shCut); s.sgeo.setDrawRange(t * per, Math.max(0, sh - t) * per);
+  let vis = h - t > 0;
+  if (vis && s.anchor) {
+    const r = s.anchor.getBoundingClientRect();
+    const off = r.top + r.height / 2 - innerHeight / 2;
+    if (Math.abs(off) > innerHeight * 2.2) vis = false;
+    s.grp.position.y = -off * k();
+  }
+  s.grp.visible = vis;
+}
+// piecewise map: progress p -> path fraction, through landmarks [[p, u], ...]
+const pw = (p, lm) => { if (p <= lm[0][0]) return lm[0][1]; for (let i = 1; i < lm.length; i++) if (p <= lm[i][0]) { const [p0, u0] = lm[i - 1], [p1, u1] = lm[i]; return u0 + (u1 - u0) * (p - p0) / (p1 - p0 || 1); } return lm[lm.length - 1][1]; };
+// anchor helpers: centre of an element in normalised x and its size in world units
+const anchorX = (el) => { const r = el.getBoundingClientRect(); return (r.left + r.width / 2) / innerWidth * 2 - 1; };
+const helix = (c, rx, rz, turns, yTop, yBot, a0, out) => { const n = Math.round(turns * 14); for (let i = 0; i <= n; i++) { const f = i / n, a = a0 + f * turns * Math.PI * 2; out.push(new THREE.Vector3(c.x + rx * Math.cos(a), c.y + yTop + (yBot - yTop) * f, c.z + rz * Math.sin(a))); } return out; };
+
+// 1. hero: pulled out from between the teeth, lassos the headline, then flies at you
+const zoomEl = $('.zoom');
+const heroS = strand({
+  pts: () => {
+    const r = { l: zoomEl.offsetLeft, t: zoomEl.offsetTop, w: zoomEl.offsetWidth, h: zoomEl.offsetHeight };
+    const ox = (r.l + r.w * .53) / innerWidth * 2 - 1, oy = -((r.t + r.h * .5) / innerHeight * 2 - 1);
+    const m = isMobile();
+    const p = m ? [
+      [ox, oy, -.2], [ox - .1, oy - .12, 1.2], [ox - .55, oy - .2, 1.5], [-.75, oy - .05, .4], [-.85, oy + .25, -.4], [-.4, oy + .38, .5], [0, oy + .3, 1.2], [.6, oy + .5, .4], [.9, .9, -.4], [.5, .95, 1],
+      [.25, .4, 3], [.08, .1, 6], [0, 0, 9.4], [-.02, 0, 11]
+    ] : [
+      [ox, oy, -.2], [ox - .03, oy - .16, .7], [ox - .1, -.5, .9], [.08, -.7, .6], [-.04, -.86, .1], [-.16, -.7, -.2], [-.06, -.58, .3], [.06, -.74, .7],
+      [.3, -.92, .4], [.66, -.86, 0], [.95, -.5, -.5], [1.0, .08, -.4], [.86, .58, .1], [.6, .8, .5], [.42, .64, .8],
+      [.3, .32, 2.4], [.12, .1, 5.2], [.02, 0, 8.4], [0, 0, 9.7], [-.03, 0, 11]
+    ];
+    return p.map(q => N(q[0], q[1], q[2]));
+  },
+  onBuild: s => { s.intro = s.at(isMobile() ? 9 : 14); }
+});
+
+// 2. wellbeing: a loop through the collage, scrolling with the section
+const wbAnchor = $('.wb-art');
+const wbS = strand({
+  anchor: wbAnchor,
+  pts: () => {
+    const ax = anchorX(wbAnchor), m = isMobile();
+    const p = m
+      ? [[-1.3, .5, -1], [-.5, .45, .6], [ax + .3, .3, 1.2], [ax + .5, -.05, .6], [ax, -.25, -.3], [ax - .5, -.05, .5], [ax - .2, .2, 1.1], [.5, -.4, .6], [1.3, -.55, -.8]]
+      : [[-1.3, .7, -1], [-.85, .78, .3], [ax + .15, .58, .8], [ax + .42, .2, .6], [ax + .25, -.22, -.3], [ax - .2, -.24, .3], [ax - .1, .1, .9], [ax + .28, .02, .7], [ax + .1, -.5, .4], [ax - .35, -.8, .1], [-1.3, -.95, -.8]];
+    return p.map(q => N(q[0], q[1], q[2]));
+  }
+});
+
+// 3. the Wellness Blueprint: floss coils around the tooth, one loop per step, then comes at you
+const TC = () => isMobile() ? { x: 0, y: 0, s: .26 } : { x: .45, y: -.02, s: .55 };
+const bpStage = $('.bp-stage');
+const bpS = strand({
+  r: .05,
+  pts: () => {
+    const c = TC(), C = N(c.x, c.y, 0), h = viewH(), th = c.s * h, rx = th * .5, rz = th * .44;
+    const out = isMobile() ? [N(1.35, c.y + .3, -3), N(c.x + .5, c.y + .32, -.6), N(c.x + .15, c.y + .3, .3)] : [N(1.35, 1.15, -3), N(c.x + .4, c.y + .85, -.6), N(c.x + .12, c.y + .6, .3)];
+    helix(C, rx, rz, 3.25, th * .42, -th * .5, Math.PI * .85, out);
+    const last = out[out.length - 1];
+    out.push(new THREE.Vector3(last.x - .2, last.y - .25, 2.2), N(c.x - .42, c.y - .45, 5.6), N(c.x - .5, c.y - .2, 9.6), N(c.x - .52, c.y - .1, 11));
+    return out;
+  },
+  onBuild: s => { s.hStart = s.at(3); s.hEnd = s.at(3 + Math.round(3.25 * 14)); }
+});
+
+// 4. care: stitches across the card fan
+const careS = strand({
+  pts: () => { const out = []; for (let i = 0; i <= 14; i++) { const f = i / 14; out.push(N(-1.35 + f * 2.7, -.2 + .13 * Math.sin(f * Math.PI * 3.4), i % 2 ? 1.4 : -.6)); } return out; }
+});
+
+// 5. implants: threads around the implant like a floss threader
+const impS = strand({
+  pts: () => {
+    const mob = isMobile(), c = mob ? { x: 0, y: -.62, s: .4 } : { x: .5, y: 0, s: .72 }, C = N(c.x, c.y, 0), th = c.s * viewH();
+    const out = [N(1.35, .95, -2), N(c.x + .3, c.y + .55, 0)];
+    helix(C, th * .32, th * .3, 2.4, th * .05, -th * .42, 0, out);
+    const last = out[out.length - 1];
+    out.push(new THREE.Vector3(last.x - .6, last.y - .3, 1.5), N(c.x - .7, -1.3, 3));
+    return out;
+  }
+});
+
+// 6. payment: draws a heart around the hand-drawn heart note
+const payAnchor = $('.pay-art');
+const payS = strand({
+  anchor: payAnchor,
+  pts: () => {
+    const ax = anchorX(payAnchor), A = N(ax, 0, 0), sz = payAnchor.offsetWidth * k() * .036;
+    const out = [N(ax - .2, -1.3, -1.5), N(ax - .06, -.72, .3)];
+    for (let i = 0; i <= 36; i++) {
+      const t = Math.PI + i / 36 * Math.PI * 2;
+      const hx = 16 * Math.sin(t) ** 3, hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+      out.push(new THREE.Vector3(A.x + hx * sz, A.y + hy * sz + sz * 2, Math.sin(i / 36 * Math.PI * 2) * .8));
+    }
+    out.push(N(ax + .5, -.62, .8), N(1.35, -.88, -1));
+    return out;
+  }
+});
+
+// 7. CTA: one last flourish under the button
+const ctaBtn = $('#cta-btn');
+const ctaS = strand({
+  anchor: ctaBtn,
+  pts: () => {
+    const r = ctaBtn.getBoundingClientRect(), K = k();
+    const cx = anchorX(ctaBtn), C = N(cx, 0, 0), bw = r.width * K, bh = r.height * K;
+    return [N(-1.3, .5, -1), N(cx - .5, .2, .4),
+      new THREE.Vector3(C.x - bw * .62, C.y - bh * 1.0, .6), new THREE.Vector3(C.x - bw * .45, C.y - bh * 1.6, 1.2), new THREE.Vector3(C.x - bw * .62, C.y - bh * 1.9, .4),
+      new THREE.Vector3(C.x - bw * .7, C.y - bh * 1.3, .2), new THREE.Vector3(C.x - bw * .2, C.y - bh * 1.05, .5), new THREE.Vector3(C.x + bw * .4, C.y - bh * 1.1, .6),
+      new THREE.Vector3(C.x + bw * .75, C.y - bh * .7, .9), N(1.35, .9, -1)];
+  }
+});
+
+let built = false;
+const buildAll = () => { strands.forEach(build); built = true; };
+
 const t0 = performance.now();
 function render() {
   const t = (performance.now() - t0) / 1000;
   mouse.sx += (mouse.x - mouse.sx) * .06; mouse.sy += (mouse.y - mouse.sy) * .06;
-  const ts = S.hero.s > S.tooth.s ? S.hero : S.tooth;
-  place(holder.tooth, ts, (RM ? 0 : t * .35) + S.spin, t, 0);
+  if (isMobile() && bpStage) { const r = bpStage.getBoundingClientRect(); S.tooth.y = -((r.top + r.height / 2) / innerHeight * 2 - 1); }
+  place(holder.tooth, S.tooth, (RM ? 0 : t * .3) + S.spin, t, 0);
   place(holder.imp, S.imp, (RM ? 0 : t * .25) + S.impSpin, t, 1.7);
-  if (holder.tooth.visible || holder.imp.visible) { canvas.style.visibility = 'visible'; renderer.render(scene, camera); }
-  else canvas.style.visibility = 'hidden';
+  let any = holder.tooth.visible || holder.imp.visible;
+  if (built) strands.forEach(s => { drawStrand(s); if (s.grp.visible) { any = true; s.grp.rotation.z = Math.sin(t * .5 + s.segs) * .006; } });
+  canvas.style.visibility = any ? 'visible' : 'hidden';
+  if (any) renderer.render(scene, camera);
 }
 gsap.ticker.add(render);
 
@@ -154,92 +312,70 @@ if (matchMedia('(hover:hover)').matches) {
 /* ---------------- nav + progress ---------------- */
 const nav = $('.nav');
 let lastY = 0;
-ScrollTrigger.create({
-  start: 0, end: 'max',
-  onUpdate: self => {
-    const y = self.scroll();
-    gsap.set('.progress', { scaleX: self.progress });
-    nav.classList.toggle('solid', y > 60);
-    nav.classList.toggle('hide', y > lastY && y > 400);
-    lastY = y;
-  }
-});
+ScrollTrigger.create({ start: 0, end: 'max', onUpdate: self => {
+  const y = self.scroll();
+  gsap.set('.progress', { scaleX: self.progress });
+  nav.classList.toggle('solid', y > 60);
+  nav.classList.toggle('hide', y > lastY && y > 400);
+  lastY = y;
+} });
 
-/* ---------------- loader + intro ---------------- */
-const ldBar = $('.ld-bar i'), ldN = $('.ld-n');
-const imgs = $$('img');
-let done = 0; const total = imgs.length + 1;
-const tick = () => { done++; const p = Math.min(1, done / total); gsap.to(ldBar, { scaleX: p, duration: .4 }); ldN.textContent = Math.round(p * 100) + '%'; };
-const imgReady = Promise.all(imgs.map(im => (im.complete ? Promise.resolve() : new Promise(r => { im.addEventListener('load', r, { once: true }); im.addEventListener('error', r, { once: true }); })).then(tick)));
-modelsReady.then(tick);
-const ready = Promise.race([Promise.all([imgReady, modelsReady]), new Promise(r => setTimeout(r, 6000))]);
-
+/* ---------------- intro (no loading screen) ---------------- */
 const heroChars = $$('.hero h1 .wi');
 gsap.set(heroChars, { yPercent: 115 });
-gsap.set('.hero-copy .eyebrow, .hero-copy [data-reveal], .scroll-cue', { autoAlpha: 0, y: 30 });
+gsap.set('.hero-copy .eyebrow, .hero-copy [data-reveal], .scroll-cue, .n-hero span', { autoAlpha: 0, y: 30 });
 gsap.set('.zoom-in', { scale: .35, rotate: -14, autoAlpha: 0 });
 gsap.set('.zoom .sun', { scale: 0 });
-gsap.set('.zoom .rays path', { strokeDasharray: 60, strokeDashoffset: 60 });
-gsap.set('.ld-mark b', { yPercent: 110 });
-gsap.to('.ld-mark b', { yPercent: 0, duration: 1, ease: 'expo.out', stagger: .12, delay: .1 });
+const heroStrokes = [...strokes($('.zoom .rays')), ...strokes($('.s-under')), ...strokes($('.n-hero'))];
+document.documentElement.classList.remove('pre');
 
-ready.then(() => {
-  const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, onComplete: () => { lenis && lenis.start(); ScrollTrigger.refresh(); } });
-  tl.to('.ld-mark b', { yPercent: -110, duration: .7, ease: 'expo.in', stagger: .08 }, .25)
-    .to('.ld-bar, .ld-n', { autoAlpha: 0, duration: .3 }, .3)
-    .to('#loader', { yPercent: -112, duration: 1.2, ease: 'expo.inOut' }, .8)
-    .set('#loader', { display: 'none' })
-    .to('.zoom-in', { scale: 1, rotate: 0, autoAlpha: 1, duration: 1.8, ease: 'elastic.out(1,.62)' }, 1.45)
-    .to('.zoom .sun', { scale: 1, duration: 1.4 }, 1.6)
-    .to('.zoom .rays path', { strokeDashoffset: 0, duration: .9, stagger: .1, ease: 'power3.out' }, 2.0)
-    .to(heroChars, { yPercent: 0, duration: 1.2, stagger: .022 }, 1.5)
-    .to('.hero-copy .eyebrow, .hero-copy [data-reveal], .scroll-cue', { autoAlpha: 1, y: 0, duration: 1.2, stagger: .12 }, 2.0)
-    .to(S.hero, { s: isMobile() ? .15 : .34, duration: 1.8, ease: 'elastic.out(1,.6)' }, 2.1);
-  if (!lenis) tl.call(() => document.documentElement.style.overflow = '');
-});
-if (!lenis) document.documentElement.style.overflow = 'hidden';
+const start = () => {
+  tearAll(); buildAll(); ScrollTrigger.refresh();
+  const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+  tl.to('.zoom-in', { scale: 1, rotate: 0, autoAlpha: 1, duration: 1.8, ease: 'elastic.out(1,.62)' }, .05)
+    .to('.zoom .sun', { scale: 1, duration: 1.4 }, .2)
+    .to(heroChars, { yPercent: 0, duration: 1.2, stagger: .022 }, .1)
+    .to('.hero-copy .eyebrow, .hero-copy [data-reveal], .scroll-cue', { autoAlpha: 1, y: 0, duration: 1.2, stagger: .12 }, .6)
+    .to(heroStrokes, { strokeDashoffset: 0, duration: .9, stagger: .12, ease: 'power3.out' }, .9)
+    .to('.n-hero span', { autoAlpha: 1, y: 0, duration: .8 }, 1.5)
+    .to(heroS, { hi: () => heroS.intro, duration: 2.6, ease: 'power2.inOut' }, .7);
+};
+Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]).then(() => requestAnimationFrame(start));
+let rT; addEventListener('resize', () => { resize(); clearTimeout(rT); rT = setTimeout(() => { tearAll(); buildAll(); ScrollTrigger.refresh(); }, 250); });
 
 /* ---------------- hero portal ---------------- */
-const zoom = $('.zoom');
+const zoom = zoomEl;
 const OX = .5615, OY = .4481, IR = 371 / 2000;
 const zoomTarget = () => {
   const pin = $('.hero-pin');
   const hx = zoom.offsetLeft + zoom.offsetWidth * OX, hy = zoom.offsetTop + zoom.offsetHeight * OY;
-  const rad = zoom.offsetWidth * IR;
-  return { x: pin.clientWidth / 2 - hx, y: pin.clientHeight / 2 - hy, s: Math.hypot(innerWidth, innerHeight) / 2 / rad * 1.12 };
+  return { x: pin.clientWidth / 2 - hx, y: pin.clientHeight / 2 - hy, s: Math.hypot(innerWidth, innerHeight) / 2 / (zoom.offsetWidth * IR) * 1.12 };
 };
 if (!RM) {
   const htl = gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom bottom', scrub: .8, invalidateOnRefresh: true } });
   htl.to('.hero h1 .l:nth-child(1)', { xPercent: -60, autoAlpha: 0, ease: 'power2.in', duration: .25 }, 0)
      .to('.hero h1 .l:nth-child(2)', { xPercent: 60, autoAlpha: 0, ease: 'power2.in', duration: .25 }, .02)
      .to('.hero h1 .l:nth-child(3)', { xPercent: -40, autoAlpha: 0, ease: 'power2.in', duration: .25 }, .04)
-     .to('.hero-copy .eyebrow, .hero-copy .lede, .hero-copy .btns, .scroll-cue', { autoAlpha: 0, y: -40, duration: .15 }, 0)
+     .to('.hero-copy .eyebrow, .hero-copy .lede, .hero-copy .btns, .scroll-cue, .s-under, .n-hero', { autoAlpha: 0, y: -40, duration: .15 }, 0)
      .to('.zoom .sun, .zoom .rays, .zoom .dots', { scale: 0, autoAlpha: 0, duration: .2 }, .05)
+     .fromTo(heroS, { tail: 0 }, { tail: .985, duration: .4, ease: 'power2.in' }, .3)
      .to(zoom, { x: () => zoomTarget().x, y: () => zoomTarget().y, scale: () => zoomTarget().s, ease: 'power3.in', duration: .62 }, .12)
      .to('.zoom .mouth', { autoAlpha: 0, duration: .2, ease: 'none' }, .42)
-     .to(S.hero, { x: () => (zoomTarget().x + zoom.offsetLeft + zoom.offsetWidth * OX) / innerWidth * 2 - 1, y: 0, s: 0, ry: Math.PI * 2, duration: .45, ease: 'power2.in' }, .05)
      .from('.inside .eyebrow', { autoAlpha: 0, y: 30, duration: .1 }, .74)
      .from('.inside h2 .wi', { yPercent: 115, stagger: .015, duration: .16, ease: 'power3.out' }, .76)
      .to({}, { duration: .1 });
+  // the scroll head only takes over once it passes the intro head
+  ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: 'bottom bottom', onUpdate: s => { const I = heroS.intro || 0; heroS.hs = s.progress < .02 ? 0 : I + (1 - I) * clamp01((s.progress - .02) / .5); } });
 }
 
 /* ---------------- generic reveals ---------------- */
-$$('[data-split]').forEach(el => {
-  gsap.from($$('.wi', el), { yPercent: 115, rotate: 3, duration: 1.2, ease: 'expo.out', stagger: .045, scrollTrigger: { trigger: el, start: 'top 85%' } });
-});
-$$('[data-reveal]').forEach(el => {
-  if (el.closest('.hero-copy')) return;
-  gsap.from(el, { y: 50, autoAlpha: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
-});
-$$('[data-stagger]').forEach(el => {
-  gsap.from(el.children, { y: 60, autoAlpha: 0, duration: 1.1, ease: 'expo.out', stagger: .1, scrollTrigger: { trigger: el, start: 'top 85%' } });
-});
-$$('[data-pop]').forEach(el => {
-  gsap.from(el, { scale: 0, duration: 1.6, ease: 'elastic.out(1,.55)', scrollTrigger: { trigger: el, start: 'top 85%' } });
-});
-$$('section .rays').forEach(el => {
-  gsap.fromTo($$('path', el), { strokeDasharray: 60, strokeDashoffset: 60 }, { strokeDashoffset: 0, duration: 1, stagger: .12, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 80%' } });
-});
+$$('[data-split]').forEach(el => gsap.from($$('.wi', el), { yPercent: 115, rotate: 3, duration: 1.2, ease: 'expo.out', stagger: .045, scrollTrigger: { trigger: el, start: 'top 85%' } }));
+$$('[data-reveal]').forEach(el => { if (!el.closest('.hero-copy')) gsap.from(el, { y: 50, autoAlpha: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } }); });
+$$('[data-stagger]').forEach(el => gsap.from(el.children, { y: 60, autoAlpha: 0, duration: 1.1, ease: 'expo.out', stagger: .1, scrollTrigger: { trigger: el, start: 'top 85%' } }));
+$$('[data-pop]').forEach(el => gsap.from(el, { scale: 0, duration: 1.6, ease: 'elastic.out(1,.55)', scrollTrigger: { trigger: el, start: 'top 85%' } }));
+$$('section .rays, .note').forEach(el => { if (el.closest('.hero')) return; gsap.to(strokes(el), { strokeDashoffset: 0, duration: 1, stagger: .12, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 80%' } }); });
+$$('.eyebrow').forEach(el => { if (!el.closest('.hero-copy')) gsap.from(el, { scaleX: 0, rotate: -8, transformOrigin: 'left center', duration: 1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%' } }); });
+$$('.tape').forEach(el => gsap.from(el, { autoAlpha: 0, scale: 1.6, duration: .6, ease: 'back.out(2)', scrollTrigger: { trigger: el, start: 'top 85%' } }));
 $$('.art[data-depth]').forEach(el => {
   const d = parseFloat(el.dataset.depth);
   gsap.from(el, { scale: .7, rotate: d > 0 ? -10 : 10, autoAlpha: 0, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%' } });
@@ -251,34 +387,56 @@ $$('.art[data-depth]').forEach(el => {
   }
 });
 
+/* ---------------- scroll-linked strands ---------------- */
+const scrubStrand = (s, trigger, hs, he, ts, te) => {
+  ScrollTrigger.create({ trigger, start: hs, end: he, scrub: true, onUpdate: x => { s.hs = x.progress; } });
+  ScrollTrigger.create({ trigger, start: ts, end: te, scrub: true, onUpdate: x => { s.tail = x.progress; } });
+};
+scrubStrand(wbS, '.wellbeing', 'top 75%', 'center 40%', 'center 20%', 'bottom 10%');
+scrubStrand(payS, '.pay-art', 'top 85%', 'center 40%', 'center 15%', 'bottom -20%');
+scrubStrand(ctaS, '#cta-btn', 'top 95%', 'top 50%', 'top 25%', 'top -40%');
+
 /* ---------------- 3D zones ---------------- */
-function zone(trigger, target, which = 'tooth', start = 'top 55%', end = 'bottom 45%') {
+function zone(trigger, target, which, start, end) {
   const on = () => gsap.to(S[which], { ...target(), duration: 1.4, ease: 'expo.out', overwrite: 'auto' });
   const off = () => gsap.to(S[which], { s: 0, duration: .8, ease: 'expo.inOut', overwrite: 'auto' });
   ScrollTrigger.create({ trigger, start, end, onEnter: on, onEnterBack: on, onLeave: off, onLeaveBack: off, invalidateOnRefresh: true });
 }
-zone('.bp', () => isMobile() ? { x: .45, y: .05, s: 0, rx: .15 } : { x: .6, y: .05, s: .46, rx: .15 }, 'tooth', 'top 40%', 'bottom 60%');
+if (isMobile()) zone('.bp-stage', () => ({ ...TC(), rx: .15 }), 'tooth', 'top 95%', 'bottom 5%');
+else zone('.bp', () => ({ ...TC(), rx: .15 }), 'tooth', 'top 40%', 'bottom 60%');
 zone('.implants', () => isMobile() ? { x: 0, y: -.62, s: .4, rx: .2 } : { x: .5, y: 0, s: .72, rx: .25 }, 'imp', 'top 45%', 'bottom 55%');
-zone('.cta', () => isMobile() ? { x: .55, y: .45, s: .2, rx: .2 } : { x: -.08, y: .3, s: .26, rx: .2 }, 'tooth', 'top 50%', 'bottom 30%');
 
 const mm = gsap.matchMedia();
 
-/* ---------------- blueprint steps ---------------- */
-const steps = $$('.step'), arts = $$('.bp-art'), rail = $$('.bp-rail span');
+/* ---------------- blueprint: steps + collage + floss coil ---------------- */
+const steps = $$('.step'), polas = $$('.pola'), rail = $$('.bp-rail .kt');
 mm.add('(min-width: 761px) and (prefers-reduced-motion: no-preference)', () => {
-  gsap.set(steps, { autoAlpha: 0, y: 60 }); gsap.set(arts, { autoAlpha: 0, scale: .5, rotate: -20, x: 120 });
+  gsap.set(steps, { autoAlpha: 0, y: 60 });
+  gsap.set(polas, { autoAlpha: 0, scale: .5, y: -90, rotate: (i) => [-30, 25, -20][i] });
   const tl = gsap.timeline({ scrollTrigger: { trigger: '.bp', start: 'top top', end: 'bottom bottom', scrub: .8,
-    onUpdate: self => { const i = Math.min(2, Math.floor(self.progress * 3)); rail.forEach((r, k) => r.classList.toggle('on', k === i)); S.spin = self.progress * Math.PI * 4; } } });
-  tl.from('.bp-big', { xPercent: 30, duration: 3, ease: 'none' }, 0);
+    onUpdate: self => {
+      const p = self.progress, i = Math.min(2, Math.floor(p * 3));
+      rail.forEach((r, k2) => r.classList.toggle('on', k2 === i));
+      S.spin = p * Math.PI * 1.5;
+      bpS.hs = pw(p, [[0, 0], [.06, bpS.hStart], [.9, bpS.hEnd], [1, 1]]);
+      bpS.tail = pw(p, [[0, 0], [.9, 0], [1, .9]]);
+    } } });
+  tl.from('.bp-big', { xPercent: 30, duration: 3, ease: 'none' }, 0)
+    .from('.bp-stage .disc', { scale: .2, rotate: -40, duration: .5, ease: 'back.out(1.4)' }, 0);
   steps.forEach((s, i) => {
-    const at = i;
-    tl.to(s, { autoAlpha: 1, y: 0, duration: .3, ease: 'power3.out' }, at + .05)
-      .to(arts[i], { autoAlpha: 1, scale: 1, rotate: 0, x: 0, duration: .35, ease: 'back.out(1.6)' }, at + .05);
-    if (i < 2) tl.to(s, { autoAlpha: 0, y: -60, duration: .25, ease: 'power3.in' }, at + .78)
-                 .to(arts[i], { autoAlpha: 0, scale: .6, rotate: 18, x: -120, duration: .25, ease: 'power3.in' }, at + .78);
+    tl.to(s, { autoAlpha: 1, y: 0, duration: .3, ease: 'power3.out' }, i + .05)
+      .to(polas[i], { autoAlpha: 1, scale: 1, y: 0, rotate: 0, duration: .4, ease: 'back.out(1.8)' }, i + .1);
+    if (i < 2) tl.to(s, { autoAlpha: 0, y: -60, duration: .25, ease: 'power3.in' }, i + .78);
   });
   tl.from('.bp-stage .ring.r', { scale: .4, duration: 3, ease: 'none' }, 0);
-  return () => { gsap.set([steps, arts], { clearProps: 'all' }); S.spin = 0; };
+  return () => { gsap.set([steps, polas], { clearProps: 'all' }); S.spin = 0; };
+});
+mm.add('(max-width: 760px)', () => {
+  bpS.anchor = bpStage;
+  ScrollTrigger.create({ trigger: '.bp-stage', start: 'top 85%', end: 'bottom 10%', scrub: true, onUpdate: s => {
+    bpS.hs = pw(s.progress, [[0, 0], [.1, bpS.hStart], [.85, bpS.hEnd], [1, 1]]); bpS.tail = pw(s.progress, [[0, 0], [.88, 0], [1, .9]]);
+  } });
+  return () => { bpS.anchor = null; bpS.grp.position.y = 0; };
 });
 
 /* ---------------- card fan ---------------- */
@@ -287,7 +445,8 @@ mm.add('(min-width: 761px) and (prefers-reduced-motion: no-preference)', () => {
   const n = cards.length, mid = (n - 1) / 2;
   const fan = (i) => { const o = i - mid; const spread = Math.min(innerWidth * .86, 1500) / n; return { x: o * spread, y: Math.abs(o) ** 2 * 14 + 10, rotate: o * 4.5, rotationY: -o * 9, z: -Math.abs(o) * 40, scale: 1 }; };
   cards.forEach((c, i) => gsap.set(c, { x: 0, y: 140 + i * 4, rotate: (i - mid) * 3, rotationY: 0, z: 0, scale: .86, zIndex: n - Math.abs(Math.round(i - mid)) }));
-  const tl = gsap.timeline({ scrollTrigger: { trigger: '.care', start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true } });
+  const tl = gsap.timeline({ scrollTrigger: { trigger: '.care', start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true,
+    onUpdate: s => { careS.hs = pw(s.progress, [[.35, 0], [.85, 1]]); careS.tail = pw(s.progress, [[.88, 0], [1, 1]]); } } });
   tl.from(cards, { y: () => innerHeight, rotate: () => gsap.utils.random(-30, 30), duration: .35, stagger: .03, ease: 'power3.out' }, 0);
   cards.forEach((c, i) => tl.to(c, { ...fan(i), x: () => fan(i).x, duration: .5, ease: 'power3.inOut' }, .42));
   tl.to({}, { duration: .2 });
@@ -300,25 +459,26 @@ mm.add('(min-width: 761px) and (prefers-reduced-motion: no-preference)', () => {
 
 /* ---------------- implants ---------------- */
 mm.add('(min-width: 761px) and (prefers-reduced-motion: no-preference)', () => {
-  gsap.timeline({ scrollTrigger: { trigger: '.implants', start: 'top top', end: 'bottom bottom', scrub: 1, onUpdate: s => { S.impSpin = s.progress * Math.PI * 2.5; } } })
+  gsap.timeline({ scrollTrigger: { trigger: '.implants', start: 'top top', end: 'bottom bottom', scrub: 1,
+    onUpdate: s => { S.impSpin = s.progress * Math.PI * 2.5; impS.hs = pw(s.progress, [[.05, 0], [.8, 1]]); impS.tail = pw(s.progress, [[.85, 0], [1, 1]]); } } })
     .from('.imp-word', { xPercent: 40, duration: 1, ease: 'none' }, 0)
     .from('.imp-disc', { scale: .3, duration: .5, ease: 'power2.out' }, 0);
+});
+mm.add('(max-width: 760px)', () => {
+  ScrollTrigger.create({ trigger: '.implants', start: 'top 50%', end: 'bottom 50%', scrub: true, onUpdate: s => { impS.hs = pw(s.progress, [[0, 0], [.7, 1]]); impS.tail = pw(s.progress, [[.8, 0], [1, 1]]); } });
 });
 
 /* ---------------- doctor tear ---------------- */
 gsap.timeline({ scrollTrigger: { trigger: '.frame', start: 'top 80%', end: 'top 25%', scrub: 1 } })
   .fromTo('.frame .tear', { scale: .12, rotate: -25 }, { scale: 1, rotate: 0, ease: 'power3.out' })
   .fromTo('.frame .photo', { scale: 1.4 }, { scale: 1, ease: 'power3.out' }, 0);
-$$('[data-words]').forEach(el => {
-  gsap.to($$('.qw', el), { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: true } });
-});
+$$('[data-words]').forEach(el => gsap.to($$('.qw', el), { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: true } }));
 
 /* ---------------- marquee ---------------- */
 const track = $('.mq-track');
 let mqX = 0, vel = 0;
 gsap.ticker.add((t, dt) => {
-  const half = track.scrollWidth / 2;
-  const v = lenis ? lenis.velocity : 0;
+  const half = track.scrollWidth / 2, v = lenis ? lenis.velocity : 0;
   vel += (v - vel) * .1;
   mqX -= (RM ? 0 : (1.2 + Math.abs(vel) * .25)) * (dt / 16.7);
   if (mqX <= -half) mqX += half;
@@ -345,7 +505,5 @@ $('#form').addEventListener('submit', e => {
   $('.sent', f).classList.add('on');
   gsap.from($('.sent', f), { y: 20, autoAlpha: 0, duration: .8, ease: 'expo.out' });
 });
-
-addEventListener('resize', () => { resize(); });
 addEventListener('load', () => ScrollTrigger.refresh());
 }
