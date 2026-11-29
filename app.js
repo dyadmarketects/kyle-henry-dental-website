@@ -17,9 +17,9 @@ if (!RM && window.Lenis) {
   gsap.ticker.add(t => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
 }
-const goTo = (sel) => {
+const goTo = (sel, offset = 0) => {
   const el = sel === '#top' ? 0 : $(sel);
-  if (lenis) lenis.scrollTo(el, { duration: 1.8, easing: t => 1 - Math.pow(1 - t, 4) });
+  if (lenis) lenis.scrollTo(el, { offset, duration: 1.8, easing: t => 1 - Math.pow(1 - t, 4) });
   else (el === 0 ? scrollTo(0, 0) : el.scrollIntoView());
 };
 $$('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); goTo(a.dataset.go); }));
@@ -42,7 +42,8 @@ function tearCircle(el, jag = 2.2, n = 90) {
 const tearAll = () => {
   $$('.eyebrow').forEach(el => tear(el, 3, 7));
   $$('.kt').forEach(el => tear(el, 3, 6));
-  $$('.card').forEach(el => tear(el, 5, 12));
+  $$('.door .d-bg, .vs-art, .pv-art').forEach(el => tear(el, 6, 12));
+  $$('.panel.on .p-art').forEach(el => tear(el, 7, 14));
   $$('.bp-stage .disc').forEach(el => tearCircle(el));
 };
 
@@ -164,7 +165,7 @@ function drawStrand(s) {
   const h = Math.round(head * s.segs), t = Math.min(h, Math.round(tail * s.segs));
   s.geo.setDrawRange(t * per, (h - t) * per);
   const sh = Math.min(h, s.shCut); s.sgeo.setDrawRange(t * per, Math.max(0, sh - t) * per);
-  let vis = h - t > 0;
+  let vis = h - t > 0 && !s.off;
   if (vis && s.anchor) {
     const r = s.anchor.getBoundingClientRect();
     const off = r.top + r.height / 2 - innerHeight / 2;
@@ -228,9 +229,11 @@ const bpS = strand({
   onBuild: s => { s.hStart = s.at(3); s.hEnd = s.at(3 + Math.round(3.25 * 14)); }
 });
 
-// 4. care: stitches across the card fan
+// 4. care: stitches across the tops of the collage doors
+const doorsEl = $('.doors');
 const careS = strand({
-  pts: () => { const out = []; for (let i = 0; i <= 14; i++) { const f = i / 14; out.push(N(-1.35 + f * 2.7, -.2 + .13 * Math.sin(f * Math.PI * 3.4), i % 2 ? 1.4 : -.6)); } return out; }
+  anchor: doorsEl,
+  pts: () => { const out = [], m = isMobile(), base = m ? 0 : .2; for (let i = 0; i <= 14; i++) { const f = i / 14; out.push(N(-1.35 + f * 2.7, base + (m ? .025 : .09) * Math.sin(f * Math.PI * (m ? 2.4 : 4.2)), i % 2 ? 1.2 : -.6)); } return out; }
 });
 
 // 5. implants: threads around the implant like a floss threader
@@ -439,23 +442,9 @@ mm.add('(max-width: 760px)', () => {
   return () => { bpS.anchor = null; bpS.grp.position.y = 0; };
 });
 
-/* ---------------- card fan ---------------- */
-const cards = $$('.card');
-mm.add('(min-width: 761px) and (prefers-reduced-motion: no-preference)', () => {
-  const n = cards.length, mid = (n - 1) / 2;
-  const fan = (i) => { const o = i - mid; const spread = Math.min(innerWidth * .86, 1500) / n; return { x: o * spread, y: Math.abs(o) ** 2 * 14 + 10, rotate: o * 4.5, rotationY: -o * 9, z: -Math.abs(o) * 40, scale: 1 }; };
-  cards.forEach((c, i) => gsap.set(c, { x: 0, y: 140 + i * 4, rotate: (i - mid) * 3, rotationY: 0, z: 0, scale: .86, zIndex: n - Math.abs(Math.round(i - mid)) }));
-  const tl = gsap.timeline({ scrollTrigger: { trigger: '.care', start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true,
-    onUpdate: s => { careS.hs = pw(s.progress, [[.35, 0], [.85, 1]]); careS.tail = pw(s.progress, [[.88, 0], [1, 1]]); } } });
-  tl.from(cards, { y: () => innerHeight, rotate: () => gsap.utils.random(-30, 30), duration: .35, stagger: .03, ease: 'power3.out' }, 0);
-  cards.forEach((c, i) => tl.to(c, { ...fan(i), x: () => fan(i).x, duration: .5, ease: 'power3.inOut' }, .42));
-  tl.to({}, { duration: .2 });
-  cards.forEach(c => {
-    c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); gsap.to(c, { rotationX: -(e.clientY - r.top - r.height / 2) / r.height * 14, duration: .5, overwrite: 'auto' }); });
-    c.addEventListener('pointerleave', () => gsap.to(c, { rotationX: 0, duration: .8, ease: 'elastic.out(1,.5)' }));
-  });
-  return () => gsap.set(cards, { clearProps: 'all' });
-});
+/* ---------------- explorer doors scroll-in ---------------- */
+scrubStrand(careS, '.doors', 'top 85%', 'center 40%', 'center 20%', 'bottom -10%');
+gsap.from('.door', { y: 140, rotate: (i) => [-8, 6, -5, 7][i], autoAlpha: 0, duration: 1.3, ease: 'expo.out', stagger: .1, scrollTrigger: { trigger: '.doors', start: 'top 85%' } });
 
 /* ---------------- implants ---------------- */
 mm.add('(min-width: 761px) and (prefers-reduced-motion: no-preference)', () => {
@@ -490,6 +479,7 @@ gsap.from('.ft-line', { scaleX: 0, duration: 1.2, ease: 'expo.out', scrollTrigge
 /* ---------------- faq accordion ---------------- */
 $$('details').forEach(d => {
   const s = $('summary', d), a = $('.ans', d);
+  if (!a) return;
   s.addEventListener('click', e => {
     e.preventDefault();
     if (d.open) gsap.to(a, { height: 0, duration: .5, ease: 'expo.inOut', onComplete: () => { d.open = false; ScrollTrigger.refresh(); } });
@@ -505,5 +495,92 @@ $('#form').addEventListener('submit', e => {
   $('.sent', f).classList.add('on');
   gsap.from($('.sent', f), { y: 20, autoAlpha: 0, duration: .8, ease: 'expo.out' });
 });
+
+/* ================= v3: guided navigation ================= */
+/* nav dropdowns: hover on desktop, click/keyboard everywhere */
+const dds = $$('.dd');
+const closeDD = (except) => dds.forEach(d => { if (d !== except) { d.classList.remove('on'); $('.dd-t', d).setAttribute('aria-expanded', 'false'); } });
+dds.forEach(d => {
+  const t = $('.dd-t', d); let hT;
+  const open = () => { clearTimeout(hT); closeDD(d); d.classList.add('on'); t.setAttribute('aria-expanded', 'true'); };
+  const close = () => { hT = setTimeout(() => { d.classList.remove('on'); t.setAttribute('aria-expanded', 'false'); }, 160); };
+  if (matchMedia('(hover:hover)').matches) { d.addEventListener('pointerenter', open); d.addEventListener('pointerleave', close); }
+  t.addEventListener('click', () => d.classList.contains('on') ? (d.classList.remove('on'), t.setAttribute('aria-expanded', 'false')) : open());
+  $$('a', d).forEach(a => a.addEventListener('click', () => closeDD()));
+});
+addEventListener('click', e => { if (!e.target.closest('.dd')) closeDD(); if (!e.target.closest('.dock')) dock.classList.remove('on'); });
+addEventListener('keydown', e => { if (e.key === 'Escape') { closeDD(); dock.classList.remove('on'); toggleMenu(false); } });
+
+/* mobile menu */
+const mbtn = $('.menu-btn'), mnav = $('.mnav');
+const toggleMenu = (on = !mnav.classList.contains('on')) => {
+  mnav.classList.toggle('on', on); mbtn.classList.toggle('on', on);
+  mbtn.setAttribute('aria-expanded', on); mnav.setAttribute('aria-hidden', !on);
+  if (lenis) on ? lenis.stop() : lenis.start();
+};
+mbtn.addEventListener('click', () => toggleMenu());
+$$('a', mnav).forEach(a => a.addEventListener('click', () => toggleMenu(false)));
+
+/* quick-jump dock */
+const dock = $('.dock');
+$('.dock-t', dock).addEventListener('click', () => { dock.classList.toggle('on'); $('.dock-t', dock).setAttribute('aria-expanded', dock.classList.contains('on')); });
+$$('.dock-p a', dock).forEach(a => a.addEventListener('click', () => dock.classList.remove('on')));
+ScrollTrigger.create({ trigger: '#wellbeing', start: 'top 70%', endTrigger: '#contact', end: 'top 60%', onToggle: s => { dock.classList.toggle('show', s.isActive); if (!s.isActive) dock.classList.remove('on'); } });
+
+/* CTAs that pre-select the form topic */
+$$('[data-topic]').forEach(a => a.addEventListener('click', () => { const sel = $('#form select'); const o = [...sel.options].find(o => o.text === a.dataset.topic); if (o) sel.value = o.value; }));
+
+/* ---------------- collage explorer: zoom into a door ---------------- */
+const stage = $('.stage'), backBtn = $('.back', stage), doors = $$('.door');
+let openDoor = null;
+doors.forEach(door => door.addEventListener('click', () => openPanel(door)));
+function openPanel(door) {
+  if (openDoor) return;
+  openDoor = door; careS.off = true;
+  const panel = $(`.panel[data-panel="${door.dataset.open}"]`);
+  const others = doors.filter(d => d !== door);
+  gsap.timeline()
+    .to(others, { y: 90, rotate: () => gsap.utils.random(-14, 14), autoAlpha: 0, duration: .45, stagger: .05, ease: 'power3.in' }, 0)
+    .to(door, { scale: 1.35, autoAlpha: 0, duration: .55, ease: 'power3.in' }, .08)
+    .add(() => {
+      doorsEl.style.display = 'none';
+      $$('.panel').forEach(p => p.classList.toggle('on', p === panel));
+      stage.classList.add('on');
+      tear($('.p-art', panel), 7, 14);
+      ScrollTrigger.refresh();
+      goTo('.stage', -110);
+    })
+    .fromTo($('.p-art', panel), { scale: .35, rotate: -14, autoAlpha: 0 }, { scale: 1, rotate: 0, autoAlpha: 1, duration: 1.2, ease: 'elastic.out(1,.72)', clearProps: 'transform' })
+    .fromTo([backBtn, ...$$('.p-body > *', panel)], { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: .06, duration: .8, ease: 'expo.out', clearProps: 'transform' }, '<.15');
+}
+backBtn.addEventListener('click', () => {
+  if (!openDoor) return;
+  const panel = $('.panel.on', stage);
+  gsap.timeline()
+    .to([backBtn, ...$$('.p-body > *', panel)], { y: -20, autoAlpha: 0, duration: .3, stagger: .02, ease: 'power2.in' }, 0)
+    .to($('.p-art', panel), { scale: .4, rotate: 10, autoAlpha: 0, duration: .45, ease: 'power3.in' }, 0)
+    .add(() => {
+      stage.classList.remove('on'); panel.classList.remove('on');
+      gsap.set([backBtn, ...$$('.p-body > *', panel), $('.p-art', panel)], { clearProps: 'all' });
+      doorsEl.style.display = '';
+      ScrollTrigger.refresh();
+      goTo('.c2-head', -120);
+    })
+    .fromTo(doors, { y: 90, scale: .9, rotate: (i) => [-8, 6, -5, 7][i], autoAlpha: 0 }, { y: 0, scale: 1, rotate: 0, autoAlpha: 1, duration: 1, stagger: .07, ease: 'expo.out', clearProps: 'all',
+      onComplete: () => { openDoor = null; careS.off = false; } });
+});
+
+/* hover lift done in JS so it never fights the scroll-in tweens */
+if (matchMedia('(hover:hover)').matches) $$('.door, .pv').forEach((el, i) => {
+  el.addEventListener('pointerenter', () => gsap.to(el, { y: el.classList.contains('pv') ? -8 : -14, rotate: i % 2 ? 1.2 : -1.2, duration: .7, ease: 'expo.out', overwrite: 'auto' }));
+  el.addEventListener('pointerleave', () => gsap.to(el, { y: 0, rotate: 0, duration: .9, ease: 'elastic.out(1,.5)', overwrite: 'auto' }));
+});
+
+/* ---------------- perspectives carousel ---------------- */
+const psTrack = $('.ps-track');
+$$('.ps-b').forEach(b => b.addEventListener('click', () => psTrack.scrollBy({ left: +b.dataset.dir * ($('.pv', psTrack).offsetWidth + 22), behavior: 'smooth' })));
+gsap.from('.pv', { y: 80, rotate: (i) => (i % 2 ? 4 : -4), autoAlpha: 0, duration: 1.2, ease: 'expo.out', stagger: .08, scrollTrigger: { trigger: '.ps-track', start: 'top 85%' } });
+gsap.from('.vs', { y: 80, autoAlpha: 0, duration: 1.2, ease: 'expo.out', stagger: .12, scrollTrigger: { trigger: '.v-steps', start: 'top 85%' } });
+gsap.from('.pcard .ic', { scale: 0, rotate: -20, duration: 1.4, ease: 'elastic.out(1,.6)', stagger: .1, scrollTrigger: { trigger: '.pay-cards', start: 'top 85%' } });
 addEventListener('load', () => ScrollTrigger.refresh());
 }
