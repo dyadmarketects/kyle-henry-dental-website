@@ -442,6 +442,9 @@ mm.add('(max-width: 760px)', () => {
   return () => { bpS.anchor = null; bpS.grp.position.y = 0; };
 });
 
+/* calm pass: the floss only appears at three moments (hero, Blueprint, CTA) */
+wbS.off = impS.off = payS.off = careS.off = true;
+
 /* ---------------- explorer doors scroll-in ---------------- */
 scrubStrand(careS, '.doors', 'top 85%', 'center 40%', 'center 20%', 'bottom -10%');
 gsap.from('.door', { y: 140, rotate: (i) => [-8, 6, -5, 7][i], autoAlpha: 0, duration: 1.3, ease: 'expo.out', stagger: .1, scrollTrigger: { trigger: '.doors', start: 'top 85%' } });
@@ -567,7 +570,7 @@ backBtn.addEventListener('click', () => {
       goTo('.c2-head', -120);
     })
     .fromTo(doors, { y: 90, scale: .9, rotate: (i) => [-8, 6, -5, 7][i], autoAlpha: 0 }, { y: 0, scale: 1, rotate: 0, autoAlpha: 1, duration: 1, stagger: .07, ease: 'expo.out', clearProps: 'all',
-      onComplete: () => { openDoor = null; careS.off = false; } });
+      onComplete: () => { openDoor = null; } });
 });
 
 /* hover lift done in JS so it never fights the scroll-in tweens */

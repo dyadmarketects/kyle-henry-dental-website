@@ -257,3 +257,18 @@ details.more .ans p{padding:0 0 14px;color:inherit;opacity:.9}
 
 .wb-art .a3{width:30%;right:2%;top:-6%;z-index:-0}
 .cc-art .gm{width:46%}
+
+/* ================= calm pass: fewer layers, more air ================= */
+.band{padding:clamp(110px,14vw,220px) 0}
+.note:not(.n-hero),.scrib:not(.s-under),.tape:not(.pola .tape),.dots,.rays,.bp-big,.imp-word,.marquee,.bp-rail{display:none!important}
+em.circ::after{display:none}
+.boil,.chatter,.spin-s{animation:none!important}
+.float,.bob{animation-duration:9s!important}
+.wb-art .a2{display:none}
+.wb-art .a3{width:34%;right:4%;top:2%}
+.door .d-b,.p-art img.pb{display:none}
+.door .d-a{top:8%}
+.d-red .d-a{top:22%}
+.pcard:nth-child(n){rotate:none}
+.c2-head .lede,.v-head .lede{max-width:56ch}
+.statement{margin-top:clamp(90px,11vw,160px)}
