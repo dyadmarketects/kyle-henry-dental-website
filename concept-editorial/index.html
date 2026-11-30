@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kyle Henry Dental &amp; Wellness | Smiles that stay</title>
+<meta name="description" content="Kyle Henry Dental & Wellness in Albuquerque, New Mexico. Where dentistry meets wellbeing. Personal, progressive, fee-for-service dentistry.">
+<meta name="theme-color" content="#17141A">
+<link rel="icon" href="img/logo-mark-w.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/mouth.webp" as="image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="is-loading">
+
+<!-- LOADER -->
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader-top"><span>Kyle Henry Dental &amp; Wellness</span><button type="button" id="skip">Skip</button></div>
+  <div class="loader-bottom"><span class="loader-label">Loading</span><span class="loader-count" id="count">0</span></div>
+</div>
+
+<!-- NAV -->
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Kyle Henry Dental & Wellness, home">
+    <img src="img/logo-mark-w.svg" alt="" width="44" height="36">
+    <span>Kyle Henry<small>Dental &amp; Wellness</small></span>
+  </a>
+  <nav class="nav-links" aria-label="Primary">
+    <div class="has-dd">
+      <button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd">What we do <i></i></button>
+      <div class="dd" id="dd">
+        <div class="dd-grid">
+          <div>
+            <h4>Surgical dentistry</h4>
+            <a href="tooth-extractions/">Tooth extractions</a><a href="dental-implants/">Dental implants</a><a href="bone-grafting/">Bone grafting</a><a href="periodontal-surgery/">Periodontal surgery</a>
+          </div>
+          <div>
+            <h4>Restorative</h4>
+            <a href="full-mouth-reconstruction/">Full-mouth reconstruction</a><a href="dental-crowns/">Crowns</a><a href="dental-bridges/">Bridges</a><a href="inlays-and-onlays/">Inlays &amp; onlays</a><a href="dental-fillings/">Fillings</a><a href="partial-dentures/">Partial dentures</a><a href="root-canal-therapy/">Root canal therapy</a>
+          </div>
+          <div>
+            <h4>Gum therapy</h4>
+            <a href="scaling-and-root-planing/">Scaling &amp; root planing</a><a href="antibiotic-therapy/">Antibiotic therapy</a><a href="laser-gum-therapy/">Laser gum therapy</a>
+            <h4 class="mt">Comfort</h4>
+            <a href="oral-conscious-sedation/">Oral conscious sedation</a>
+          </div>
+          <div class="dd-note">
+            <p>Not sure where to start?</p>
+            <a class="dd-cta" href="your-first-visit/">Your first visit &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <a href="#who">Who we are</a>
+    <a href="#blueprint">Wellness Blueprint</a>
+    <a href="#first-visit">New patients</a>
+    <a href="#fees">Fees</a>
+  </nav>
+  <a class="btn btn-red nav-cta" href="#contact">Request a visit</a>
+  <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile"><span></span><span></span></button>
+</header>
+
+<div class="mobile" id="mobile" aria-hidden="true">
+  <div class="mobile-in">
+    <button type="button" class="m-acc" aria-expanded="false">What we do <i></i></button>
+    <div class="m-sub">
+      <div>
+        <a href="surgical-dentistry/">Surgical dentistry</a>
+        <a href="restorative-dentistry/">Restorative &amp; reconstructive</a>
+        <a href="gum-therapy/">Non-surgical gum therapy</a>
+        <a href="oral-conscious-sedation/">Oral conscious sedation</a>
+      </div>
+    </div>
+    <a href="#who">Who we are</a>
+    <a href="#blueprint">Wellness Blueprint</a>
+    <a href="#first-visit">New patients</a>
+    <a href="#fees">Fees</a>
+    <a href="perspectives/">Perspectives</a>
+    <a class="btn btn-red" href="#contact">Request a visit</a>
+  </div>
+</div>
+
+<main id="top">
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-art" id="heroArt">
+    <canvas id="heroCanvas" aria-hidden="true"></canvas>
+    <img id="heroImg" src="img/mouth.webp" alt="A bright smile bursting through torn red paper" width="2000" height="1609">
+  </div>
+  <div class="hero-copy">
+    <p class="kicker hero-kick">Albuquerque, New Mexico &nbsp;/&nbsp; Dr. Kyle Henry, DMD</p>
+    <h1 class="display hero-h1"><span class="ln"><span>Smiles</span></span><span class="ln"><span>that stay</span></span></h1>
+    <p class="script hero-script">Where dentistry meets wellbeing.</p>
+    <p class="hero-lede">We believe dentistry should do more than care for your teeth. It should help you feel better, function better, look your best, and enjoy life with greater confidence.</p>
+    <div class="hero-btns">
+      <a class="btn btn-red" href="#contact">Request a visit <b>&rarr;</b></a>
+      <a class="btn btn-line" href="#care">Find your care <b>&rarr;</b></a>
+    </div>
+  </div>
+  <div class="hero-meta" aria-hidden="true"><span>Personal</span><span>Progressive</span><span>Built around you</span></div>
+  <div class="scroll-cue" aria-hidden="true"><span>Scroll</span><i></i></div>
+</section>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <span>Surgical dentistry</span><em>&#10033;</em><span>Restorative &amp; reconstructive</span><em>&#10033;</em><span>Non-surgical gum therapy</span><em>&#10033;</em><span>Oral conscious sedation</span><em>&#10033;</em><span>Fee-for-service</span><em>&#10033;</em>
+    <span>Surgical dentistry</span><em>&#10033;</em><span>Restorative &amp; reconstructive</span><em>&#10033;</em><span>Non-surgical gum therapy</span><em>&#10033;</em><span>Oral conscious sedation</span><em>&#10033;</em><span>Fee-for-service</span><em>&#10033;</em>
+  </div>
+</div>
+
+<!-- WELCOME -->
+<section class="sec ivory welcome" id="welcome">
+  <div class="wrap">
+    <p class="kicker k-red">/ 01 &nbsp;Welcome to Kyle Henry Dental &amp; Wellness</p>
+    <h2 class="display statement" id="statement">We believe dentistry should do more than care for your teeth. It should help you <mark>feel better, function better,</mark> look your best, and enjoy life with greater confidence.</h2>
+    <div class="welcome-grid">
+      <div class="welcome-art">
+        <img class="wa-1" data-float src="img/grandma_glasses.webp" alt="A joyful woman in green glasses" loading="lazy" width="419" height="400">
+        <img class="wa-2" data-float="2" src="img/flower_lips.webp" alt="Red lips at the centre of a paper flower" loading="lazy" width="376" height="373">
+      </div>
+      <div class="welcome-copy">
+        <p class="eyebrow">Mouth, body and mind</p>
+        <h3 class="h3">Personal, progressive, and <span class="script-inline">built around you.</span></h3>
+        <p>We take a more complete view of your oral health and its connection to your overall wellbeing. Through a thoughtful understanding of your needs, advanced clinical knowledge, and a commitment to exceptional care, we help you find meaningful solutions and lasting results.</p>
+        <p>By combining a conservative philosophy, advanced dentistry, and individualized care, we create a path toward better health, greater confidence, and a better way of living.</p>
+        <div class="btn-row"><a class="btn btn-dark" href="#contact">Start with a conversation <b>&rarr;</b></a><a class="link-arrow" href="#care">See what we do</a></div>
+      </div>
+    </div>
+    <ul class="stats">
+      <li><b>13</b><span>years of clinical practice</span></li>
+      <li><b>4</b><span>care areas</span></li>
+      <li><b>3</b><span>step Wellness Blueprint</span></li>
+      <li><b>4</b><span>month interest-free plans</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- WHAT WE DO -->
+<section class="sec dark care" id="care">
+  <div class="wrap">
+    <p class="kicker k-red">/ 02 &nbsp;What we do</p>
+    <h2 class="display h2-xl">What we do <em class="serif-i">for you</em></h2>
+    <p class="sec-sub">Choose where you&rsquo;d like to start. Each area opens up the treatments inside it, with a short answer up front and a full page when you want to go deeper.</p>
+
+    <div class="acc" id="careAcc">
+
+      <article class="acc-item open">
+        <button type="button" class="acc-head" aria-expanded="true">
+          <span class="num">01</span><span class="name">Surgical dentistry</span><span class="meta">4 treatments</span><span class="plus"></span>
+        </button>
+        <div class="acc-panel"><div class="acc-inner">
+          <div class="acc-side">
+            <p>Surgical treatments to restore oral health, address complex concerns and replace missing teeth. Dr. Henry combines advanced techniques with personalized care to support your comfort, recovery and long-term wellbeing.</p>
+            <div class="btn-row"><a class="btn btn-red" href="#contact">Request a visit</a><a class="link-arrow" href="surgical-dentistry/">All about surgical dentistry</a></div>
+            <img class="acc-img" src="img/toy_tools.webp" alt="" loading="lazy" width="1078" height="600">
+          </div>
+          <div class="tx-grid">
+            <a class="tx" href="tooth-extractions/"><h4>Tooth extractions</h4><p>Sometimes removing a tooth is the best way to protect your oral health. We take a conservative approach and preserve natural teeth whenever possible.</p><span>Read more</span></a>
+            <a class="tx" href="dental-implants/"><h4>Dental implants</h4><p>One of the most effective ways to replace missing teeth. Implants replace the root and the visible tooth, and look, feel and function much like natural teeth.</p><span>Read more</span></a>
+            <a class="tx" href="bone-grafting/"><h4>Bone grafting</h4><p>Healthy jawbone supports your teeth and is the foundation for implants. Grafting can help rebuild and strengthen areas where bone has been lost.</p><span>Read more</span></a>
+            <a class="tx" href="periodontal-surgery/"><h4>Periodontal surgery</h4><p>When gum disease advances beyond non-surgical care, surgery can control infection, repair damaged tissue and protect what supports your teeth.</p><span>Read more</span></a>
+          </div>
+        </div></div>
+      </article>
+
+      <article class="acc-item">
+        <button type="button" class="acc-head" aria-expanded="false">
+          <span class="num">02</span><span class="name">Restorative &amp; reconstructive</span><span class="meta">7 treatments</span><span class="plus"></span>
+        </button>
+        <div class="acc-panel"><div class="acc-inner">
+          <div class="acc-side">
+            <p>Restore function. Protect your health. Renew your smile. Restorative dentistry is about preserving what is healthy and restoring comfortable function, from simple fillings to full-mouth reconstruction, with a thoughtful, conservative approach.</p>
+            <div class="btn-row"><a class="btn btn-red" href="#contact">Request a visit</a><a class="link-arrow" href="restorative-dentistry/">All about restorative dentistry</a></div>
+            <img class="acc-img" src="img/desert_tooth.webp" alt="" loading="lazy" width="1014" height="726">
+          </div>
+          <div class="tx-grid">
+            <a class="tx" href="full-mouth-reconstruction/"><h4>Full-mouth reconstruction</h4><p>When many teeth are damaged, missing or worn, a comprehensive plan restores your teeth, bite and overall oral health.</p><span>Read more</span></a>
+            <a class="tx" href="dental-crowns/"><h4>Crowns</h4><p>A custom-made restoration that covers and protects a damaged or weakened tooth, restoring strength, shape and function.</p><span>Read more</span></a>
+            <a class="tx" href="dental-bridges/"><h4>Dental bridges</h4><p>Replace one or more missing teeth by anchoring custom replacement teeth to neighboring teeth or dental implants.</p><span>Read more</span></a>
+            <a class="tx" href="inlays-and-onlays/"><h4>Inlays &amp; onlays</h4><p>Custom restorations that repair moderately damaged teeth while preserving more natural tooth structure than a crown.</p><span>Read more</span></a>
+            <a class="tx" href="dental-fillings/"><h4>Fillings</h4><p>Durable, tooth-colored composite that repairs decay, small fractures or worn enamel and blends naturally with your smile.</p><span>Read more</span></a>
+            <a class="tx" href="partial-dentures/"><h4>Partial dentures</h4><p>A removable appliance that replaces multiple missing teeth when some natural teeth remain, custom-designed to fit comfortably.</p><span>Read more</span></a>
+            <a class="tx" href="root-canal-therapy/"><h4>Root canal therapy</h4><p>When a tooth is infected or inflamed inside, treatment may help save it. We coordinate with trusted endodontic specialists.</p><span>Read more</span></a>
+          </div>
+        </div></div>
+      </article>
+
+      <article class="acc-item">
+        <button type="button" class="acc-head" aria-expanded="false">
+          <span class="num">03</span><span class="name">Non-surgical gum therapy</span><span class="meta">3 treatments</span><span class="plus"></span>
+        </button>
+        <div class="acc-panel"><div class="acc-inner">
+          <div class="acc-side">
+            <p>Protect your gums. Preserve your natural teeth. Non-surgical gum therapy treats periodontal disease by removing harmful plaque and tartar, reducing infection, and helping protect the bone and tissue that support your teeth.</p>
+            <div class="btn-row"><a class="btn btn-red" href="#contact">Request a visit</a><a class="link-arrow" href="gum-therapy/">All about gum therapy</a></div>
+            <img class="acc-img narrow" src="img/mirror_smile.webp" alt="" loading="lazy" width="934" height="1169">
+          </div>
+          <div class="tx-grid">
+            <a class="tx" href="scaling-and-root-planing/"><h4>Scaling &amp; root planing</h4><p>A deep cleaning that removes plaque and tartar above and below the gumline and smooths the roots so gum tissue can heal.</p><span>Read more</span></a>
+            <a class="tx" href="antibiotic-therapy/"><h4>Antibiotic therapy</h4><p>Can help control harmful bacteria associated with gum infections when used alongside professional treatment and good home care.</p><span>Read more</span></a>
+            <a class="tx" href="laser-gum-therapy/"><h4>Laser gum therapy</h4><p>Focused light energy targets diseased gum tissue and bacteria, a minimally invasive approach that may mean less bleeding and a quicker recovery.</p><span>Read more</span></a>
+            <div class="tx qa"><h4>Can gum disease be reversed?</h4><p>Early gum inflammation (gingivitis) can often be reversed with professional cleaning and good home care. Once it progresses to periodontitis with bone loss, damage generally cannot be fully reversed, but treatment can often control the disease and prevent further deterioration.</p></div>
+          </div>
+        </div></div>
+      </article>
+
+      <article class="acc-item">
+        <button type="button" class="acc-head" aria-expanded="false">
+          <span class="num">04</span><span class="name">Oral conscious sedation</span><span class="meta">Comfort first</span><span class="plus"></span>
+        </button>
+        <div class="acc-panel"><div class="acc-inner">
+          <div class="acc-side">
+            <p>Relax. Feel comfortable. Get the care you need. Dental anxiety shouldn&rsquo;t keep you from a healthy smile. You take a prescribed oral sedative before your appointment to help reduce anxiety. Dr. Henry is a member of DOCS (Dental Organization for Conscious Sedation).</p>
+            <div class="btn-row"><a class="btn btn-red" href="#contact">Request a visit</a><a class="link-arrow" href="oral-conscious-sedation/">All about sedation</a></div>
+            <img class="acc-img" src="img/sleep_mask.webp" alt="" loading="lazy" width="786" height="704">
+          </div>
+          <div class="tx-grid">
+            <div class="tx qa"><h4>Who is it a great solution for?</h4><p>Patients with dental anxiety or fear, those who have avoided care due to past experiences, longer or more complex procedures, and anyone who prefers extra help relaxing.</p></div>
+            <div class="tx qa"><h4>Will I be asleep?</h4><p>No. You remain awake but deeply relaxed. Many patients become drowsy and remember very little about their appointment afterward.</p></div>
+            <div class="tx qa"><h4>Will I feel any pain?</h4><p>Local anesthesia is still used to numb the treatment area, so you should remain comfortable while the sedation helps reduce anxiety.</p></div>
+            <div class="tx qa"><h4>Is it safe?</h4><p>Yes, when administered by a trained dental professional who reviews your medical history and monitors you throughout your visit.</p></div>
+          </div>
+        </div></div>
+      </article>
+    </div>
+
+    <div class="care-cta">
+      <p class="script big">not sure where you fit? that&rsquo;s what the first conversation is for.</p>
+      <a class="btn btn-ivory" href="your-first-visit/">Your first visit <b>&rarr;</b></a>
+    </div>
+  </div>
+</section>
+
+<!-- BLUEPRINT -->
+<section class="sec red blueprint" id="blueprint">
+  <div class="wrap">
+    <p class="kicker k-ivory">/ 03 &nbsp;The Wellness Blueprint</p>
+    <div class="bp-words" id="bpWords">
+      <h2 class="display bp-w" data-dir="1"><span>Stabilize.</span></h2>
+      <h2 class="display bp-w" data-dir="-1"><span>Strengthen.</span></h2>
+      <h2 class="display bp-w outline" data-dir="1"><span>Transform.</span></h2>
+      <img class="bp-stairs" data-float src="img/stairs.webp" alt="Paper-collage stairs with a figure climbing" loading="lazy" width="1379" height="618">
+    </div>
+    <div class="bp-intro">
+      <p>Your oral health impacts more than your smile. It influences how you eat, sleep, speak, feel, and live. The Wellness Blueprint is our personalized approach to creating lasting dental health and wellbeing.</p>
+    </div>
+    <ol class="rows">
+      <li><span class="r-n">01</span><span class="r-t">Stabilize</span><span class="r-h">Address what needs attention.</span><span class="r-d">Address immediate concerns, relieve discomfort, and establish a healthy starting point.</span></li>
+      <li><span class="r-n">02</span><span class="r-t">Strengthen</span><span class="r-h">Build a foundation for lasting health.</span><span class="r-d">Restore function, protect natural teeth, and build a foundation for lasting oral health.</span></li>
+      <li><span class="r-n">03</span><span class="r-t">Transform</span><span class="r-h">Achieve the results you want.</span><span class="r-d">Achieve the smile, comfort, confidence, and quality of life you want.</span></li>
+    </ol>
+    <div class="bp-foot">
+      <p class="script big">Your health. Your goals. Your blueprint.</p>
+      <div class="btn-row"><a class="btn btn-dark" href="#contact">Start your blueprint <b>&rarr;</b></a><a class="link-arrow light" href="wellness-blueprint/">Discover more about the Blueprint</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- DR HENRY -->
+<section class="sec ivory doc" id="who">
+  <div class="wrap">
+    <p class="kicker k-red">/ 04 &nbsp;Who we are</p>
+    <h2 class="display h2-xl dark-text">Meet Dr. Kyle Henry, <em class="serif-i red-text">DMD</em></h2>
+    <div class="doc-grid">
+      <figure class="doc-photo" id="docPhoto">
+        <div class="doc-frame"><img src="img/dr_henry.jpg" alt="Dr. Kyle Henry, smiling" loading="lazy" width="600" height="750"></div>
+        <figcaption><b>13</b> years of clinical practice</figcaption>
+      </figure>
+      <div class="doc-copy">
+        <p class="pull">&ldquo;For me, great dentistry begins with understanding the person behind the smile.&rdquo;</p>
+        <p>A more complete approach to dentistry. A personal commitment to you. I believe the best results come from looking beyond immediate dental concerns to understand how oral health, comfort, function, and confidence all contribute to overall wellbeing. That means taking the time to listen, ask questions, gather information, and understand what matters most to each patient.</p>
+        <ul class="rows dark-rows">
+          <li><span class="r-t">Doctor of Dental Medicine</span><span class="r-d">Arizona School of Dentistry &amp; Oral Health</span></li>
+          <li><span class="r-t">Residency</span><span class="r-d">General Practice Residency (GPR)/AGD Residency, University of New Mexico Medical Group</span></li>
+          <li><span class="r-t">Externships</span><span class="r-d">Four externships in General Dentistry</span></li>
+          <li><span class="r-t">Memberships</span><span class="r-d">New Mexico Dental Association, American Dental Association, New Mexico Implant Study Club, DOCS</span></li>
+          <li><span class="r-t">Continuing education</span><span class="r-d">Selected courses include Resnik Implant Institute, AAID and Spear Education</span></li>
+        </ul>
+        <div class="btn-row"><a class="btn btn-dark" href="#contact">Meet Dr. Henry in person <b>&rarr;</b></a><a class="link-arrow" href="dr-kyle-henry/">Dr. Henry&rsquo;s approach</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FMR -->
+<section class="sec dark fmr" id="rebuild">
+  <div class="wrap fmr-grid">
+    <div class="fmr-copy">
+      <p class="kicker k-red">/ 05 &nbsp;Rebuild</p>
+      <h2 class="display h2-lg">Full-mouth <em class="serif-i red-text">reconstruction</em></h2>
+      <p>When multiple teeth are damaged, missing, worn, or failing, addressing each problem individually may not be enough. We evaluate the entire picture, including tooth condition, bite alignment, jaw function, and gum health, to develop a personalized plan for your needs and long-term goals.</p>
+      <ul class="ticks">
+        <li>Extensive tooth damage, decay, or wear</li>
+        <li>Multiple missing or failing teeth</li>
+        <li>Worn teeth caused by grinding or bite problems</li>
+        <li>Difficulty chewing or speaking comfortably</li>
+      </ul>
+      <div class="btn-row"><a class="btn btn-red" href="#contact">Request a consultation <b>&rarr;</b></a><a class="link-arrow light" href="full-mouth-reconstruction/">Read more</a></div>
+    </div>
+    <div class="fmr-art"><img data-float src="img/giant_tooth.webp" alt="A giant tooth being built by tiny collage figures" loading="lazy" width="1178" height="1200"></div>
+  </div>
+</section>
+
+<!-- FIRST VISIT -->
+<section class="sec dark first" id="first-visit">
+  <div class="first-pin" id="firstPin">
+    <div class="first-head wrap">
+      <p class="kicker k-red">/ 06 &nbsp;New patients &middot; Your first visit</p>
+      <h2 class="display h2-xl">It starts with a <em class="serif-i red-text">conversation.</em></h2>
+      <p class="sec-sub">Your first visit is about much more than checking your teeth. It&rsquo;s the beginning of a relationship built on understanding, trust, and a shared commitment to your health.</p>
+    </div>
+    <div class="strip-wrap">
+      <div class="strip" id="strip">
+        <article class="card c-red"><div class="card-art"><img src="img/talking_mouths.webp" alt="" loading="lazy" width="490" height="385"></div><div class="card-body"><span class="cn">01</span><h3>A personal conversation</h3><p>We&rsquo;ll discuss your medical and dental history, listen to your concerns, and learn what you hope to achieve.</p></div></article>
+        <article class="card c-ivory"><div class="card-art"><img src="img/magnifier.webp" alt="" loading="lazy" width="252" height="248"></div><div class="card-body"><span class="cn">02</span><h3>A comprehensive look</h3><p>A thorough examination of your teeth, gums, bite and jaw, an oral cancer screening, and appropriate diagnostic imaging.</p></div></article>
+        <article class="card c-char"><div class="card-art"><img src="img/mountain.webp" alt="" loading="lazy" width="811" height="585"></div><div class="card-body"><span class="cn">03</span><h3>Your personalized roadmap</h3><p>You&rsquo;ll understand what needs attention, what can wait, and what opportunities exist to improve your smile and wellbeing.</p></div></article>
+        <article class="card c-yellow"><div class="card-art"><img src="img/heart_note.webp" alt="" loading="lazy" width="644" height="843"></div><div class="card-body"><span class="cn">04</span><h3>Preparing for your visit</h3><p>We&rsquo;ll send forms by email or text: patient information, medical history, insurance information and a communications agreement. If you can&rsquo;t finish ahead, arrive 15 minutes early.</p></div></article>
+        <article class="card c-line"><div class="card-body only"><span class="cn">05</span><h3>Bring your questions. Tell us if you&rsquo;re nervous.</h3><p>It&rsquo;s easy to forget what you wanted to ask once you&rsquo;re in the dental chair. We&rsquo;ll take the time to understand your concerns and make your experience easier.</p><a class="btn btn-red" href="#contact">Schedule your visit <b>&rarr;</b></a><a class="link-arrow light" href="your-first-visit/">Everything about your first visit</a></div></article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STRAIGHT ANSWERS -->
+<section class="sec ivory answers" id="answers">
+  <div class="ans-pin" id="ansPin">
+    <div class="ans-head">
+      <p class="kicker k-red">/ 07 &nbsp;Perspectives</p>
+      <h2 class="display h2-xl dark-text">Straight <br class="br-m">answers <em class="serif-i red-text">from Dr. Henry.</em></h2>
+      <p class="ans-count"><b id="ansNow">01</b> / 07</p>
+      <a class="btn btn-dark ans-cta" href="perspectives/">See all perspectives <b>&rarr;</b></a>
+    </div>
+    <div class="deck" id="deck">
+      <article class="pcard"><span class="pn">01</span><p class="pt">Dental implants &middot; video</p><h3>Dental Implants Explained: Why They&rsquo;re the Gold Standard for Missing Teeth &amp; Long-Term Jaw Health</h3><p class="pd">Implants aren&rsquo;t just cosmetic. They&rsquo;re the only tooth replacement that helps preserve your jawbone and restores full structural function.</p><a href="dental-implants/">Read more &rarr;</a></article>
+      <article class="pcard"><span class="pn">02</span><p class="pt">Partial dentures &middot; video</p><h3>Partial Dentures vs Implants vs Bridges: When a Removable Partial Is Actually the Smart Option</h3><p class="pd">When people lose one or more teeth, the first concern is often appearance. Missing teeth affect much more than cosmetics.</p><a href="partial-dentures/">Read more &rarr;</a></article>
+      <article class="pcard"><span class="pn">03</span><p class="pt">Periodontal disease &middot; video</p><h3>Did Your Parents Give You Gum Disease? The Genetic Link Nobody Talks About at the Dentist</h3><p class="pd">Most people think gum disease is caused only by poor brushing or skipping visits. There&rsquo;s another factor that often goes unnoticed.</p><a href="gum-therapy/">Read more &rarr;</a></article>
+      <article class="pcard"><span class="pn">04</span><p class="pt">Bridges &middot; video</p><h3>Dental Bridges Explained: When a Bridge Is the Right Call &amp; What You Need to Know Before You Decide</h3><p class="pd">A missing tooth can affect how you chew, speak, and smile, and over time much more than appearance.</p><a href="dental-bridges/">Read more &rarr;</a></article>
+      <article class="pcard"><span class="pn">05</span><p class="pt">Gum health &middot; patient story</p><h3>Why Expensive Dental Work Fails Without This Foundation: A Real Patient Story</h3><p class="pd">Crowns, veneers, bridges and implants restore function and appearance, but there&rsquo;s one foundation they all depend on.</p><a href="perspectives/">Read more &rarr;</a></article>
+      <article class="pcard"><span class="pn">06</span><p class="pt">Periodontal disease &middot; video</p><h3>The Silent Bacteria Destroying Your Gums &amp; Bone Right Now, and How to Stop It</h3><p class="pd">Gum disease is one of the top three chronic health conditions in the United States, alongside heart disease and diabetes.</p><a href="gum-therapy/">Read more &rarr;</a></article>
+      <article class="pcard"><span class="pn">07</span><p class="pt">Periodontal disease &middot; video</p><h3>Gum Disease Is Destroying Your Jawbone Right Now: Here&rsquo;s How to Stop It Before It&rsquo;s Too Late</h3><p class="pd">Healthy gums are just as important as white, straight teeth, and in many cases even more important.</p><a href="periodontal-surgery/">Read more &rarr;</a></article>
+    </div>
+  </div>
+</section>
+
+<!-- FEES -->
+<section class="sec dark fees" id="fees">
+  <div class="wrap">
+    <p class="kicker k-red">/ 08 &nbsp;Fee-for-service dentistry</p>
+    <h2 class="display h2-xl">Your health. <br class="br-m">Your choices. <em class="serif-i red-text">Your care.</em></h2>
+    <div class="fees-intro">
+      <p>Your care should be guided by what you need, not limited by insurance restrictions. Our fee-for-service model allows Dr. Henry to focus on personalized treatment recommendations, quality care, and the results that matter most to you. We believe in transparency, informed choices, and helping you find a financial approach that works for you.</p>
+    </div>
+    <div class="pay">
+      <div class="pay-i"><b class="pay-big">4</b><div><h3>In-house payment plans</h3><p>Interest-free, four-month in-house payment plans for qualifying patients.</p></div></div>
+      <div class="pay-i"><b class="pay-big sm">&amp;</b><div><h3>Third-party financing</h3><p>Flexible financing through Cherry and CareCredit.</p></div></div>
+      <div class="pay-i"><b class="pay-big sm">+</b><div><h3>Payment methods</h3><p>Visa, MasterCard, Discover, American Express, Apple Pay, and personal checks.</p></div></div>
+    </div>
+    <div class="ins">
+      <h3 class="display h3-xl">What about <em class="serif-i red-text">dental insurance?</em></h3>
+      <p><strong>Insurance can help. It shouldn&rsquo;t determine your care.</strong> Although we are not an insurance-participating practice, we understand many patients have dental benefits they want to use. As a courtesy, we will submit claims to your dental insurance provider for services rendered. Any reimbursement issued by your insurance company is paid directly to you.</p>
+      <div class="btn-row"><a class="btn btn-red" href="#contact">Talk with our front office <b>&rarr;</b></a><a class="link-arrow light" href="fee-for-service/">Our fee-for-service approach</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="sec ivory faq" id="faq">
+  <div class="wrap faq-grid">
+    <div class="faq-head">
+      <p class="kicker k-red">/ 09 &nbsp;FAQ</p>
+      <h2 class="display h2-xl dark-text">Questions, <br>answered</h2>
+      <img class="faq-img" data-float src="img/speech_mouth.webp" alt="A hand pulling a red tongue from a yellow speech bubble" loading="lazy" width="500" height="317">
+    </div>
+    <div class="faq-list" id="faqList">
+      <div class="q open"><button type="button" aria-expanded="true"><span>What happens at my first visit?</span><i></i></button><div class="a"><div><p>A personal conversation about your history and goals, a thorough exam of your teeth, gums, bite and jaw with an oral cancer screening and diagnostic imaging, then a personalized roadmap of what needs attention, what can wait, and what is possible.</p></div></div></div>
+      <div class="q"><button type="button" aria-expanded="false"><span>Will I be asleep with oral conscious sedation?</span><i></i></button><div class="a"><div><p>No. You remain awake but deeply relaxed. Many patients become drowsy and remember very little about their appointment afterward.</p></div></div></div>
+      <div class="q"><button type="button" aria-expanded="false"><span>Is oral conscious sedation safe?</span><i></i></button><div class="a"><div><p>Yes, when administered by a trained dental professional who reviews your medical history and monitors you throughout your visit. Dr. Henry is a member of DOCS.</p></div></div></div>
+      <div class="q"><button type="button" aria-expanded="false"><span>Can gum disease be reversed?</span><i></i></button><div class="a"><div><p>Early gum inflammation (gingivitis) can often be reversed with professional cleaning and good home care. Once it progresses to periodontitis and bone loss occurs, damage generally cannot be fully reversed, but treatment can often control the disease and prevent further deterioration.</p></div></div></div>
+      <div class="q"><button type="button" aria-expanded="false"><span>Do you take dental insurance?</span><i></i></button><div class="a"><div><p>We are not an insurance-participating practice, but as a courtesy we will submit claims to your dental insurance provider for services rendered. Any reimbursement is paid directly to you.</p></div></div></div>
+      <div class="q"><button type="button" aria-expanded="false"><span>What payment options do you offer?</span><i></i></button><div class="a"><div><p>Interest-free, four-month in-house plans for qualifying patients, financing through Cherry and CareCredit, and payment by Visa, MasterCard, Discover, American Express, Apple Pay, or personal check.</p></div></div></div>
+      <div class="faq-cta"><span>Still curious?</span><a class="btn btn-dark" href="#contact">Request a visit <b>&rarr;</b></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA + CONTACT -->
+<section class="sec dark cta" id="contact">
+  <div class="wrap">
+    <p class="kicker k-red">/ 10 &nbsp;Contact us</p>
+    <h2 class="display cta-h">Let&rsquo;s start <br>with a <em class="serif-i red-text">conversation.</em></h2>
+    <div class="cta-grid">
+      <div class="cta-copy">
+        <p>Your health and wellbeing deserve thoughtful attention. Whether you have questions, specific concerns, or simply want to explore what&rsquo;s possible, we&rsquo;d love to hear from you. Let&rsquo;s talk about your goals and how we can help you get there.</p>
+        <p class="script big">Where dentistry meets wellbeing.</p>
+        <img class="cta-img" data-float src="img/heart_note.webp" alt="" loading="lazy" width="644" height="843">
+      </div>
+      <form class="form" id="form" novalidate>
+        <label><span>Full name</span><input type="text" name="name" autocomplete="name" required></label>
+        <div class="two">
+          <label><span>Phone</span><input type="tel" name="phone" autocomplete="tel"></label>
+          <label><span>Email</span><input type="email" name="email" autocomplete="email" required></label>
+        </div>
+        <label><span>I&rsquo;m interested in</span>
+          <select name="interest">
+            <option>A new patient consultation</option><option>Surgical dentistry</option><option>Restorative &amp; reconstructive dentistry</option><option>Gum therapy</option><option>Oral conscious sedation</option><option>Fees, payment or insurance questions</option>
+          </select>
+        </label>
+        <label><span>Message</span><textarea name="message" rows="4"></textarea></label>
+        <button class="btn btn-red btn-lg" type="submit">Send request <b>&rarr;</b></button>
+        <p class="form-note" id="formNote" role="status" aria-live="polite" hidden>Thank you. This is a design preview, so the form isn&rsquo;t connected yet. It will be wired to the practice inbox at launch.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="foot" id="footer">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <img src="img/logo-word-w.svg" alt="Kyle Henry Dental & Wellness" width="300" height="56">
+        <p>Where dentistry meets wellbeing.</p>
+        <a class="btn btn-dark" href="#contact">Request a visit <b>&rarr;</b></a>
+      </div>
+      <nav class="foot-cols" aria-label="Footer">
+        <div><h4>Surgical</h4><a href="tooth-extractions/">Tooth extractions</a><a href="dental-implants/">Dental implants</a><a href="bone-grafting/">Bone grafting</a><a href="periodontal-surgery/">Periodontal surgery</a></div>
+        <div><h4>Restorative</h4><a href="full-mouth-reconstruction/">Full-mouth reconstruction</a><a href="dental-crowns/">Crowns</a><a href="dental-bridges/">Bridges</a><a href="inlays-and-onlays/">Inlays &amp; onlays</a><a href="dental-fillings/">Fillings</a><a href="partial-dentures/">Partial dentures</a></div>
+        <div><h4>Gum health &amp; comfort</h4><a href="scaling-and-root-planing/">Scaling &amp; root planing</a><a href="antibiotic-therapy/">Antibiotic therapy</a><a href="laser-gum-therapy/">Laser gum therapy</a><a href="oral-conscious-sedation/">Oral conscious sedation</a></div>
+        <div><h4>New patients</h4><a href="your-first-visit/">Your first visit</a><a href="fee-for-service/">Fee-for-service dentistry</a><a href="wellness-blueprint/">Wellness Blueprint</a><a href="dr-kyle-henry/">Meet Dr. Henry</a><a href="our-team/">Our team</a><a href="perspectives/">Perspectives</a></div>
+      </nav>
+    </div>
+    <div class="giant" id="giant" aria-label="Kyle Henry">
+      <div class="gw" id="gw1"><span class="gt" aria-hidden="true">KYLE</span>
+        <img class="gp" style="--x:27%;--w:.62em;--b:-.02em;--r:-8deg" src="img/chatter_teeth.webp" alt="" loading="lazy">
+        <img class="gp" style="--x:53%;--w:.5em;--b:.18em;--r:6deg" src="img/flower_lips.webp" alt="" loading="lazy">
+        <img class="gp" style="--x:77%;--w:.62em;--b:.0em;--r:-5deg" src="img/toy_tools.webp" alt="" loading="lazy">
+      </div>
+      <div class="gw" id="gw2"><span class="gt" aria-hidden="true">HENRY</span>
+        <img class="gp" style="--x:19%;--w:.5em;--b:.04em;--r:7deg" src="img/stretch_smile.webp" alt="" loading="lazy">
+        <img class="gp" style="--x:39%;--w:.4em;--b:.2em;--r:-6deg" src="img/magnifier.webp" alt="" loading="lazy">
+        <img class="gp" style="--x:59%;--w:.58em;--b:.0em;--r:5deg" src="img/bw_smile.webp" alt="" loading="lazy">
+        <img class="gp" style="--x:80%;--w:.46em;--b:.16em;--r:-7deg" src="img/talking_mouths.webp" alt="" loading="lazy">
+      </div>
+    </div>
+    <div class="foot-bot"><span>&copy; 2026 Kyle Henry Dental &amp; Wellness</span><span>Albuquerque, New Mexico</span><a href="#top">Back to top &uarr;</a></div>
+  </div>
+</footer>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
