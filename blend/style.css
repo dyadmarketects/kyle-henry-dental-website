@@ -332,9 +332,24 @@ path.tex{fill:url(#paperTex);mix-blend-mode:multiply;opacity:.7}
 .pano__endk{font:600 12.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em);margin-bottom:16px}
 .pano__endt{font-family:var(--serif);font-size:calc(clamp(1.8rem,3vw,2.8rem) * var(--hs));line-height:1.1;margin-bottom:30px;max-width:14em}
 .walker--pano{z-index:6;height:clamp(130px,23vh,220px)}
-.pano__dots{position:absolute;z-index:8;right:var(--gut);bottom:24px;display:flex;gap:6px;padding:5px;border-radius:999px;background:color-mix(in srgb,var(--paper) 80%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px var(--line)}
-.pano__dots li{font:600 12px/1 var(--sans);padding:8px 12px;border-radius:999px;color:var(--ink-2);transition:background .4s,color .4s}
-.pano__dots li.on{background:var(--ink);color:var(--bg)}
+.pano__nav{position:absolute;z-index:9;left:50%;bottom:26px;translate:-50% 0;display:flex;align-items:center;gap:8px;padding:7px;border-radius:999px;background:color-mix(in srgb,var(--paper) 86%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px var(--line),0 18px 40px -22px rgba(20,30,40,.45)}
+.pano__dots{display:flex;gap:4px;margin:0;padding:0;list-style:none}
+.pano__dots button{white-space:nowrap;display:flex;align-items:center;gap:9px;font:600 15px/1 var(--sans);padding:14px 20px;border:0;border-radius:999px;background:none;color:var(--ink-2);cursor:pointer;transition:background .35s,color .35s}
+.pano__dots button span{font:500 12px/1 var(--sans);letter-spacing:.08em;color:var(--em);transition:color .35s}
+.pano__dots button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+.pano__dots li.on button{background:var(--ink);color:var(--bg)}
+.pano__dots li.on button span{color:var(--hi)}
+.pano__step,.pano__arrow{display:grid;place-items:center;border:0;cursor:pointer;color:var(--ink);transition:transform .4s var(--ease),background .3s,color .3s,opacity .3s}
+.pano__step{width:46px;height:46px;border-radius:50%;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.pano__step svg,.pano__arrow svg{width:22px;height:22px}
+.pano__step--next svg,.pano__arrow--next svg{transform:scaleX(-1)}
+.pano__step:hover{background:var(--accent);color:var(--on-accent)}
+.pano__arrow{position:absolute;z-index:9;top:46%;width:72px;height:72px;border-radius:50%;background:color-mix(in srgb,var(--paper) 88%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px var(--line),0 20px 40px -20px rgba(20,30,40,.5)}
+.pano__arrow svg{width:28px;height:28px}
+.pano__arrow--prev{left:max(18px,2vw)}.pano__arrow--next{right:max(18px,2vw)}
+.pano__arrow:hover{background:var(--accent);color:var(--on-accent);transform:scale(1.08)}
+.pano__step[disabled]{opacity:.28;pointer-events:none}
+.pano__arrow[disabled]{opacity:0;transform:scale(.6);pointer-events:none}
 
 /* ---------- 3 · TREATMENTS (bento) ---------- */
 .care{--tc:var(--bg-2);background:var(--bg-2);padding:150px 0 130px}
@@ -684,7 +699,12 @@ path.tex{fill:url(#paperTex);mix-blend-mode:multiply;opacity:.7}
   .pano__hint{display:none}
   .pano__track{position:relative;height:auto;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:20px var(--gut) 24px;scrollbar-width:none}
   .pano__track::-webkit-scrollbar{display:none}
-  .pano__land,.walker--pano,.pano__dots{display:none}
+  .pano__land,.walker--pano,.pano__arrow{display:none}
+  .pano__nav{position:relative;left:auto;bottom:auto;translate:none;margin:6px auto 0;width:max-content;max-width:calc(100vw - 24px);gap:4px;padding:5px}
+  .pano__dots{overflow-x:auto;scrollbar-width:none}
+  .pano__dots button{padding:10px 11px;font-size:12.5px}
+  .pano__dots button span{display:none}
+  .pano__step{width:40px;height:40px;flex:none}
   .room{flex:0 0 84vw;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;scroll-snap-align:center;background:var(--paper);border-radius:26px;box-shadow:0 26px 50px -36px rgba(20,30,40,.5);overflow:hidden}
   .room__dio{height:250px;background:var(--rc)}
   .room__arch{left:10%;right:10%;top:12%;bottom:-10%}

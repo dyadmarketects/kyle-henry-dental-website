@@ -288,7 +288,18 @@
       </div>
     </div>
     <img class="walker walker--pano" src="img/walker.webp" alt="" width="338" height="461" loading="lazy" aria-hidden="true">
-    <ol class="pano__dots" aria-hidden="true"><li>Surgical</li><li>Restorative</li><li>Gum therapy</li><li>Sedation</li></ol>
+    <button class="pano__arrow pano__arrow--prev" type="button" aria-label="Previous care area"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="pano__arrow pano__arrow--next" type="button" aria-label="Next care area"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <nav class="pano__nav" aria-label="Jump to a care area">
+      <button class="pano__step pano__step--prev" type="button" aria-label="Previous care area"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <ol class="pano__dots">
+        <li><button type="button" data-room="0"><span>01</span>Surgical</button></li>
+        <li><button type="button" data-room="1"><span>02</span>Restorative</button></li>
+        <li><button type="button" data-room="2"><span>03</span>Gum therapy</button></li>
+        <li><button type="button" data-room="3"><span>04</span>Sedation</button></li>
+      </ol>
+      <button class="pano__step pano__step--next" type="button" aria-label="Next care area"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </nav>
   </div>
 </section>
 

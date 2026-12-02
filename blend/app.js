@@ -303,6 +303,7 @@
   const pano = $('.pano'), ppin = $('.pano__pin'), ptrk = $('.pano__track'), pintro = $('.pano__intro');
   const landF = $('.pano__land--far'), landN = $('.pano__land--near'), pwalker = $('.walker--pano');
   const rooms = $$('.room'), pdots = $$('.pano__dots li');
+  let panoST = null, curRoom = -1;
   const PL = { TW: 0, H: 0 };
   const landY = x => PL.H * (0.845 + 0.028 * Math.sin(x / PL.W * Math.PI * 1.25 + .5) + 0.012 * Math.sin(x / PL.W * 4.3 + 1.2));
   const farY = x => PL.H * (0.7 + 0.05 * Math.sin(x / PL.W * Math.PI * .9 + 2.1) + 0.02 * Math.sin(x / PL.W * 3.1));
@@ -337,8 +338,46 @@
       const copy = $('.room__copy', room);
       gsap.set(copy, { x: -off * 60, opacity: 1 - clamp01(Math.abs(off) * 1.6 - .5) });
     });
+    curRoom = best < .5 ? on : (trackX > -W * .3 ? -1 : (best < .9 ? on : rooms.length));
     pdots.forEach((d, i) => d.classList.toggle('on', i === on && best < .5));
+    updArrows();
   }
+  /* --- room navigation: big side arrows + clickable tabs, jump without scrolling the whole way --- */
+  const arrows = { prev: [$('.pano__arrow--prev'), $('.pano__step--prev')], next: [$('.pano__arrow--next'), $('.pano__step--next')] };
+  function goRoom(i) {
+    if (panoST) {                       // desktop: scroll the page to the point where room i is centred
+      const dist = panoST.end - panoST.start, W = vw();
+      let p;
+      if (i < 0) p = 0; else if (i >= rooms.length) p = 1;
+      else { const r = rooms[i]; const tx = r.offsetLeft + r.offsetWidth / 2 - W / 2; p = clamp01(tx / Math.max(1, trackW() - W)); }
+      const y = panoST.start + dist * p;
+      if (lenis) lenis.scrollTo(y, { duration: 1.4, easing: t => 1 - Math.pow(1 - t, 4) }); else window.scrollTo({ top: y, behavior: 'smooth' });
+    } else {                            // mobile: slide the swipe strip
+      const r = rooms[Math.max(0, Math.min(rooms.length - 1, i))];
+      ptrk.scrollTo({ left: r.offsetLeft - (ptrk.clientWidth - r.offsetWidth) / 2, behavior: 'smooth' });
+      curRoom = Math.max(0, Math.min(rooms.length - 1, i)); pdots.forEach((d, k) => d.classList.toggle('on', k === curRoom)); updArrows();
+    }
+  }
+  function updArrows() {
+    const mob = !panoST, lo = mob ? 0 : -1, hi = mob ? rooms.length - 1 : rooms.length;
+    arrows.prev.forEach(b => b && (b.disabled = curRoom <= lo));
+    arrows.next.forEach(b => b && (b.disabled = curRoom >= hi));
+  }
+  arrows.prev.forEach(b => b && b.addEventListener('click', () => goRoom(curRoom - 1)));
+  arrows.next.forEach(b => b && b.addEventListener('click', () => goRoom(curRoom + 1)));
+  $$('.pano__dots button').forEach(b => b.addEventListener('click', () => goRoom(+b.dataset.room)));
+  ptrk.addEventListener('scroll', () => {   // keep tabs in sync when swiping on mobile
+    if (panoST) return;
+    const mid = ptrk.scrollLeft + ptrk.clientWidth / 2; let on = 0, best = 1e9;
+    rooms.forEach((r, i) => { const d = Math.abs(r.offsetLeft + r.offsetWidth / 2 - mid); if (d < best) { best = d; on = i; } });
+    curRoom = on; pdots.forEach((d, k) => d.classList.toggle('on', k === on)); updArrows();
+  }, { passive: true });
+  addEventListener('keydown', e => {
+    if (!panoST || !panoST.isActive || e.target.closest('input,textarea,select')) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); goRoom(curRoom + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goRoom(curRoom - 1); }
+  });
+
   mm.add('(min-width: 761px)', () => {
     if (pintro.parentNode !== ptrk) ptrk.insertBefore(pintro, ptrk.firstChild);
     const dist = () => trackW() - vw();
@@ -350,10 +389,12 @@
       onUpdate: self => { KH.pano.p = self.progress; panoUpdate(gsap.getProperty(ptrk, 'x')); },
       onRefresh: () => panoUpdate(gsap.getProperty(ptrk, 'x'))
     } });
+    panoST = tw.scrollTrigger;
     panoUpdate(0);
-    return () => { ScrollTrigger.removeEventListener('refreshInit', onRef); tw.scrollTrigger && tw.scrollTrigger.kill(); gsap.set(ptrk, { clearProps: 'transform' }); };
+    return () => { panoST = null; ScrollTrigger.removeEventListener('refreshInit', onRef); tw.scrollTrigger && tw.scrollTrigger.kill(); gsap.set(ptrk, { clearProps: 'transform' }); };
   });
   mm.add('(max-width: 760px)', () => {
+    curRoom = 0; updArrows(); pdots[0] && pdots[0].classList.add('on');
     ppin.insertBefore(pintro, ptrk);
     gsap.from('.room', { x: 80, opacity: 0, stagger: .08, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: ptrk, start: 'top 85%' } });
     return () => { ptrk.insertBefore(pintro, ptrk.firstChild); };
