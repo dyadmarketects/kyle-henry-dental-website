@@ -443,7 +443,7 @@ path.tex{fill:url(#paperTex);mix-blend-mode:multiply;opacity:.7}
 .light__kicker{position:absolute;z-index:4;right:var(--gut);bottom:30px;margin:0;display:flex;align-items:center;gap:10px;font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.86)}
 .light__end{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 var(--gut);pointer-events:none}
 .light__line{font-family:var(--serif);font-weight:var(--sw);font-size:calc(clamp(2.5rem,6vw,6.2rem) * var(--hs));line-height:1.02;letter-spacing:-.025em;color:var(--ink);max-width:12.5em;text-wrap:balance;margin-bottom:38px;font-variation-settings:"SOFT" 90}
-.light__ask{position:absolute;z-index:4;left:0;right:0;top:14%;margin:0;text-align:center;font-family:var(--serif);font-weight:var(--sw);font-style:italic;font-size:calc(clamp(2.4rem,5.4vw,5.4rem) * var(--hs));line-height:1;letter-spacing:-.02em;color:var(--ink);opacity:0;pointer-events:none;text-shadow:0 2px 30px rgba(255,255,255,.55)}
+.light__ask{position:absolute;z-index:4;left:0;right:0;top:50%;translate:0 -50%;margin:0;padding:0 var(--gut);text-align:center;font-family:var(--serif);font-weight:var(--sw);font-style:italic;font-size:calc(clamp(2.4rem,5.4vw,5.4rem) * var(--hs));line-height:1;letter-spacing:-.02em;color:var(--ink);opacity:0;pointer-events:none;text-shadow:0 2px 30px rgba(255,255,255,.55)}
 .light__ask .aw{display:inline-block;will-change:transform,opacity,filter}
 .light__line .lw{display:inline-block;will-change:transform,opacity,filter}
 .light__cta{pointer-events:auto}
@@ -455,6 +455,10 @@ path.tex{fill:url(#paperTex);mix-blend-mode:multiply;opacity:.7}
 .dr__frame{position:relative;aspect-ratio:2000/1609;overflow:hidden}
 .dr__photo{position:absolute;left:28%;top:12%;width:57%;height:66%;object-fit:cover;object-position:50% 24%;max-width:none}
 .dr__tear{position:absolute;inset:0;transform-origin:56.15% 44.81%}
+/* his head pokes up through the torn edge: same framing as the photo, cut-out, only the part above the hole */
+.dr__pop{position:absolute;z-index:3;left:28%;top:6.59%;width:57%;height:auto;max-width:none;pointer-events:none;--popcut:31.4%;
+  -webkit-mask-image:linear-gradient(#000 0 var(--popcut,34%),transparent calc(var(--popcut,34%) + 4%));mask-image:linear-gradient(#000 0 var(--popcut,34%),transparent calc(var(--popcut,34%) + 4%));
+  filter:drop-shadow(0 -2px 10px rgba(0,0,0,.18))}
 .dr__tear svg,.dr__tear img{position:absolute;inset:0;width:100%;height:100%;overflow:visible;max-width:none}
 .dr__tear .paper__fill{fill:var(--wash)}
 .dr__sun{position:absolute;z-index:2;width:30%;aspect-ratio:1;right:-2%;top:-8%;border-radius:50%;background:var(--sun);opacity:.95}

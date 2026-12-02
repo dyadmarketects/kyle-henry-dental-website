@@ -493,6 +493,9 @@
   gsap.timeline({ scrollTrigger: { trigger: '.dr__frame', start: 'top 88%', end: 'top 22%', scrub: reduced ? true : 1 } })
     .fromTo('.dr__tear', { scale: .1, rotation: -25 }, { scale: 1, rotation: 0, ease: 'power3.out' })
     .fromTo('.dr__photo', { scale: 1.45 }, { scale: 1, ease: 'power3.out' }, 0)
+    .fromTo('.dr__pop', { scale: 1.45, opacity: 0 }, { scale: 1, ease: 'power3.out' }, 0)
+    .to('.dr__pop', { opacity: 1, duration: .25 }, .62)
+    .fromTo('.dr__pop', { yPercent: 9 }, { yPercent: 0, duration: .38, ease: 'back.out(2.2)' }, .62)
     .fromTo('.dr__sun', { scale: .3, opacity: 0 }, { scale: 1, opacity: .95, ease: 'power3.out' }, 0);
   if (!reduced) gsap.to('.sticker', { rotation: 4, duration: 2.4, yoyo: true, repeat: -1, ease: 'sine.inOut' });
 
