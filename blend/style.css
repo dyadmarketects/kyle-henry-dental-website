@@ -581,7 +581,11 @@ path.tex{fill:url(#paperTex);mix-blend-mode:multiply;opacity:.7}
 
 /* ---------- 11 · FINALE ---------- */
 .fin{--tc:var(--sky-a);background:var(--hero-paper)}
-.fin__pin{position:relative;height:100vh;height:100svh;overflow:hidden;background:var(--hero-paper)}
+.fin__pin{position:relative;height:100vh;height:100svh;overflow:hidden;background:var(--hero-paper);isolation:isolate}
+/* paper texture lives on the section itself (one layer, no giant SVG rect), so nothing can tear open behind the zoom */
+.fin__pin::before{content:"";position:absolute;inset:0;z-index:0;background:url(img/tex-paper.jpg) 0 0/512px;mix-blend-mode:multiply;opacity:.5;pointer-events:none}
+.fin__zoom .fin__woman{clip-path:url(#finHole)}
+.fin__hole{position:absolute;inset:0;clip-path:url(#finHoleBox);background:linear-gradient(180deg,var(--sky-a) 0%,var(--sky-b) 45%,var(--sky-c) 100%)}
 .fin__sky{background:linear-gradient(180deg,var(--sky-a) 0%,var(--sky-b) 34%,var(--sky-c) 70%,var(--sky-d) 100%)}
 .fin__sky .bp__cloud{background:radial-gradient(closest-side,color-mix(in srgb,var(--cloud) 70%,transparent),transparent);filter:blur(30px)}
 .zoom .fin__woman{inset:auto;left:29%;top:13%;width:56%;height:auto;filter:drop-shadow(0 20px 30px rgba(20,30,40,.3))}
