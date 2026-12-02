@@ -17,6 +17,7 @@ if (!RM && window.Lenis) {
   gsap.ticker.add(t => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
 }
+window.__seek = y => { if (lenis) lenis.scrollTo(y, { immediate: true }); else scrollTo(0, y); };
 const goTo = (sel, offset = 0) => {
   const el = sel === '#top' ? 0 : $(sel);
   if (lenis) lenis.scrollTo(el, { offset, duration: 1.8, easing: t => 1 - Math.pow(1 - t, 4) });
@@ -265,17 +266,24 @@ const payS = strand({
   }
 });
 
-// 7. CTA: one last flourish under the button
+// 7. CTA: the strand swoops in and ties a heart beside the button (text always stays above the floss)
 const ctaBtn = $('#cta-btn');
 const ctaS = strand({
   anchor: ctaBtn,
   pts: () => {
-    const r = ctaBtn.getBoundingClientRect(), K = k();
+    const r = ctaBtn.getBoundingClientRect(), K = k(), m = innerWidth < 760;
     const cx = anchorX(ctaBtn), C = N(cx, 0, 0), bw = r.width * K, bh = r.height * K;
-    return [N(-1.3, .5, -1), N(cx - .5, .2, .4),
-      new THREE.Vector3(C.x - bw * .62, C.y - bh * 1.0, .6), new THREE.Vector3(C.x - bw * .45, C.y - bh * 1.6, 1.2), new THREE.Vector3(C.x - bw * .62, C.y - bh * 1.9, .4),
-      new THREE.Vector3(C.x - bw * .7, C.y - bh * 1.3, .2), new THREE.Vector3(C.x - bw * .2, C.y - bh * 1.05, .5), new THREE.Vector3(C.x + bw * .4, C.y - bh * 1.1, .6),
-      new THREE.Vector3(C.x + bw * .75, C.y - bh * .7, .9), N(1.35, .9, -1)];
+    const sz = bw * (m ? .024 : .036);
+    const H = new THREE.Vector3(C.x - bw * (m ? .05 : 1.05), C.y - bh * (m ? 2.1 : 2.4), 0); // heart centre
+    const tipY = H.y - 17 * sz;
+    const out = [new THREE.Vector3(N(-1.35, 0).x, tipY + bh * 4.2, -1.2), new THREE.Vector3(H.x - 34 * sz, tipY + bh * 1.2, .2), new THREE.Vector3(H.x - 10 * sz, tipY - 4 * sz, .5)];
+    for (let i = 0; i <= 44; i++) {
+      const t = Math.PI + i / 44 * Math.PI * 2;
+      const hx = 16 * Math.sin(t) ** 3, hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+      out.push(new THREE.Vector3(H.x + hx * sz, H.y + hy * sz, .35 + Math.sin(i / 44 * Math.PI * 2) * .55));
+    }
+    out.push(new THREE.Vector3(H.x + 12 * sz, tipY - 5 * sz, .6), new THREE.Vector3(H.x + 40 * sz, tipY - bh * .6, .9), new THREE.Vector3(N(1.35, 0).x, tipY - bh * 2.2, -1));
+    return out;
   }
 });
 
@@ -397,7 +405,7 @@ const scrubStrand = (s, trigger, hs, he, ts, te) => {
 };
 scrubStrand(wbS, '.wellbeing', 'top 75%', 'center 40%', 'center 20%', 'bottom 10%');
 scrubStrand(payS, '.pay-art', 'top 85%', 'center 40%', 'center 15%', 'bottom -20%');
-scrubStrand(ctaS, '#cta-btn', 'top 95%', 'top 50%', 'top 25%', 'top -40%');
+scrubStrand(ctaS, '#cta-btn', 'top 95%', 'top 45%', 'top 15%', 'top -60%');
 
 /* ---------------- 3D zones ---------------- */
 function zone(trigger, target, which, start, end) {

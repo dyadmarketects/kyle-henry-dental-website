@@ -272,3 +272,8 @@ em.circ::after{display:none}
 .pcard:nth-child(n){rotate:none}
 .c2-head .lede,.v-head .lede{max-width:56ch}
 .statement{margin-top:clamp(90px,11vw,160px)}
+
+/* the floss canvas sits at z-index 6: keep CTA copy and buttons in front of it */
+.cta-grid>div:last-child{position:relative;z-index:7}
+.contact{position:relative;z-index:7}
+@media (max-width:760px){.cta.band{padding-bottom:300px}}
