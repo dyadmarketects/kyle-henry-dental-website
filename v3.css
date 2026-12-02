@@ -275,5 +275,6 @@ em.circ::after{display:none}
 
 /* the floss canvas sits at z-index 6: keep CTA copy and buttons in front of it */
 .cta-grid>div:last-child{position:relative;z-index:7}
-.contact{position:relative;z-index:7}
+.contact .wrap{position:relative;z-index:7}
+.cta.band{padding-bottom:clamp(220px,20vw,320px)}
 @media (max-width:760px){.cta.band{padding-bottom:300px}}

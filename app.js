@@ -282,7 +282,7 @@ const ctaS = strand({
       const hx = 16 * Math.sin(t) ** 3, hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
       out.push(new THREE.Vector3(H.x + hx * sz, H.y + hy * sz, .35 + Math.sin(i / 44 * Math.PI * 2) * .55));
     }
-    out.push(new THREE.Vector3(H.x + 12 * sz, tipY - 5 * sz, .6), new THREE.Vector3(H.x + 40 * sz, tipY - bh * .6, .9), new THREE.Vector3(N(1.35, 0).x, tipY - bh * 2.2, -1));
+    out.push(new THREE.Vector3(H.x + 12 * sz, tipY - 3 * sz, .6), new THREE.Vector3(H.x + 44 * sz, tipY - bh * .1, .7), new THREE.Vector3(N(1.35, 0).x, tipY + bh * .6, -1));
     return out;
   }
 });
