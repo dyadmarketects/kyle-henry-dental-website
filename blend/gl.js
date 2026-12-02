@@ -58,7 +58,49 @@ function init() {
   setRim();
   addEventListener('khtheme', () => setTimeout(setRim, 30));
 
-  R = { renderer, canvas, scene, camera, groups, host: null, w: 0, h: 0 };
+  /* ---- the swirl: a fine ribbon of light that winds around the tooth as you scroll the Blueprint ---- */
+  const swirl = new THREE.Group(); scene.add(swirl);
+  const TURNS = 2.6, SEG = isMob() ? 420 : 900;
+  const mkCurve = (phase, rr) => {
+    const pts = [];
+    for (let i = 0; i <= 240; i++) {
+      const u = i / 240, a = u * TURNS * Math.PI * 2 + phase;
+      const r = rr * (0.86 + 0.14 * Math.sin(u * Math.PI)) + 0.05 * Math.sin(u * Math.PI * 5 + phase);
+      pts.push(new THREE.Vector3(Math.cos(a) * r, -0.74 + 1.5 * u + 0.05 * Math.sin(a * 2), Math.sin(a) * r));
+    }
+    return new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+  };
+  const curveA = mkCurve(0, .62), curveB = mkCurve(Math.PI, .7);
+  const coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .95, toneMapped: false });
+  const glowMat = new THREE.MeshBasicMaterial({ color: 0x9af0d3, transparent: true, opacity: .28, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const faintMat = new THREE.MeshBasicMaterial({ color: 0x9af0d3, transparent: true, opacity: .55, toneMapped: false });
+  const strands = [
+    { geo: new THREE.TubeGeometry(curveA, SEG, .0065, 8, false), mat: coreMat, lag: 0 },
+    { geo: new THREE.TubeGeometry(curveA, SEG, .022, 10, false), mat: glowMat, lag: 0 },
+    { geo: new THREE.TubeGeometry(curveB, SEG, .0035, 6, false), mat: faintMat, lag: .12 }
+  ].map(s => { const m = new THREE.Mesh(s.geo, s.mat); m.frustumCulled = false; swirl.add(m); s.mesh = m; s.per = s.geo.parameters.radialSegments * 6; return s; });
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.026, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }));
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(.07, 16, 12), new THREE.MeshBasicMaterial({ color: 0x9af0d3, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  swirl.add(head, halo);
+  const tmpV = new THREE.Vector3();
+  const setSwirl = (f) => {
+    strands.forEach(s => {
+      const k = Math.max(0, Math.min(1, (f - s.lag) / (1 - s.lag)));
+      s.mesh.geometry.setDrawRange(0, Math.floor(SEG * k) * s.per);
+      s.mesh.visible = k > 0.002;
+    });
+    const k = Math.max(0.0001, Math.min(1, f));
+    curveA.getPointAt(k, tmpV); head.position.copy(tmpV); halo.position.copy(tmpV);
+    head.visible = halo.visible = f > .005 && f < .995;
+  };
+  const setSwirlColor = () => {
+    const v = getComputedStyle(document.documentElement).getPropertyValue('--em-dk').trim();
+    try { glowMat.color.set(v || '#9af0d3'); faintMat.color.set(v || '#9af0d3'); halo.material.color.set(v || '#9af0d3'); } catch (e) {}
+  };
+  setSwirlColor();
+  addEventListener('khtheme', () => setTimeout(setSwirlColor, 30));
+
+  R = { renderer, canvas, scene, camera, groups, swirl, setSwirl, swF: 0, host: null, w: 0, h: 0 };
 }
 
 const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { init(); } }, { rootMargin: '120% 120% 120% 120%' });
@@ -95,13 +137,18 @@ function frame() {
   const viewH = 2 * R.camera.position.z * Math.tan(THREE.MathUtils.degToRad(R.camera.fov / 2));
   const which = host.dataset.gl;
   const { tooth, implant } = R.groups;
-  tooth.visible = which === 'tooth'; implant.visible = which === 'implant';
+  tooth.visible = which === 'tooth'; implant.visible = which === 'implant'; R.swirl.visible = which === 'tooth';
   if (which === 'tooth') {
     const step = KH.bp.step || 0, p = KH.bp.p || 0, k = Math.min(1, dt * 3);
     st.rx += (TILT[step][0] - st.rx) * k; st.rz += (TILT[step][1] - st.rz) * k; st.s += (TILT[step][2] - st.s) * k;
     tooth.scale.setScalar(viewH * .5 * st.s);
     tooth.position.set(mouse.sx * .1, Math.sin(t * 1.1) * .06 + .02, 0);
     tooth.rotation.set(st.rx - mouse.sy * .18, (RM ? 0 : t * .25) + p * Math.PI * 1.6 + mouse.sx * .35, st.rz + Math.sin(t * .7) * .04);
+    // swirl rides with the tooth, draws on with scroll and keeps winding slowly
+    R.swF += (Math.min(1, p * 1.12) - R.swF) * Math.min(1, dt * 6);
+    R.setSwirl(RM ? Math.min(1, p * 1.12) : R.swF);
+    R.swirl.position.copy(tooth.position); R.swirl.scale.copy(tooth.scale);
+    R.swirl.rotation.set(.32 - mouse.sy * .12, (RM ? 0 : -t * .35) - p * Math.PI * 2.2, -.2);
   } else {
     const p = KH.pano.p || 0;
     implant.scale.setScalar(viewH * .7);

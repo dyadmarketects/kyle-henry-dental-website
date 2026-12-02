@@ -135,6 +135,9 @@
   line.setAttribute('aria-label', lineText);
   line.innerHTML = lineText.split(/\s+/).map(w => `<span class="lw" aria-hidden="true">${w}</span>`).join(' ');
   const lineWords = $$('.lw', line);
+  const ask = $('.light__ask'); const askText = ask.textContent.trim(); ask.setAttribute('aria-label', askText);
+  ask.innerHTML = askText.split(/\s+/).map(w => `<span class="aw" aria-hidden="true">${w}</span>`).join(' ');
+  const askWords = $$('.aw', ask);
 
   /* ---------------- torn circle for the blueprint disc ---------------- */
   (function tearCircle(el, jag = 2.2, n = 96) {
@@ -195,7 +198,7 @@
     const mxc = (mob ? 0.2 : 0.215) * W; const mwReal = mountain.offsetWidth, mhReal = mwReal * 500 / 760;
     let yMax = 0; for (let k = 0; k <= 10; k++) yMax = Math.max(yMax, yAt(mxc - mwReal * 0.42 + mwReal * 0.84 * k / 10));
     gsap.set(mountain, { x: mxc - mwReal / 2, y: yMax - mhReal + 4 });
-    const rx = (mob ? 0.08 : 0.075) * W; const rw = rocks.offsetWidth, rh = rw * 294 / 560, sw = stones.offsetWidth, sh = sw * 399 / 420;
+    const rx = (mob ? 0.08 : 0.075) * W; const rw = rocks.offsetWidth, rh = rw * 294 / 560, sw = stones.offsetWidth, sh = sw * 665 / 417;
     gsap.set(rocks, { x: rx - rw / 2, y: yAt(rx) - rh * 0.72 });
     const sx = W - sw * 0.62; gsap.set(stones, { x: sx - sw / 2, y: yAt(sx) - sh * 0.9 });
     placeWalker(G.p || 0);
@@ -463,6 +466,14 @@
       const t = sm(.7 + i * .018, .8 + i * .018, p);
       w.style.opacity = t.toFixed(3); w.style.filter = t < .999 ? `blur(${((1 - t) * 14).toFixed(1)}px)` : 'none';
       w.style.transform = `translateY(${((1 - t) * 26).toFixed(1)}px) scale(${(1 + (1 - t) * .08).toFixed(3)})`;
+    });
+    // "Are you ready?" arrives as the lights switch on, then dissolves into the glare before the washout
+    const askOut = sm(.44, .52, p);
+    ask.style.opacity = (1 - askOut).toFixed(3);
+    askWords.forEach((w, i) => {
+      const t = sm(.2 + i * .025, .3 + i * .025, p);
+      w.style.opacity = t.toFixed(3); w.style.filter = (t < .999 || askOut > 0) ? `blur(${((1 - t) * 12 + askOut * 16).toFixed(1)}px)` : 'none';
+      w.style.transform = `translateY(${((1 - t) * 24).toFixed(1)}px) scale(${(1 + askOut * .12).toFixed(3)})`;
     });
     const ct = sm(.86, .93, p); lcta.style.opacity = ct.toFixed(3); lcta.style.transform = `translateY(${((1 - ct) * 16).toFixed(1)}px)`;
   }
