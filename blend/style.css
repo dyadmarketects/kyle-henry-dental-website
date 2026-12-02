@@ -230,7 +230,12 @@ main>section{position:relative}
 
 /* ---------- 1 · PORTAL ---------- */
 .portal__pin{position:relative;height:100vh;height:100svh;overflow:hidden;background:var(--hero-paper)}
-.inside{position:absolute;inset:0;z-index:1;overflow:hidden}
+.inside{position:absolute;inset:0;z-index:1;overflow:hidden;will-change:transform}
+/* hero paper: a flat sheet masked by a small hole bitmap + a solid surround (cheap to scale on the GPU,
+   unlike the old 120k-unit SVG sheet that re-rasterised every frame and stuttered) */
+.paper-sheet{position:absolute;inset:0;background:var(--hero-paper);-webkit-mask:url(img/hole-mask.png) 0 0/100% 100% no-repeat;mask:url(img/hole-mask.png) 0 0/100% 100% no-repeat;transition:background-color .5s}
+.paper-ext{position:absolute;inset:3px;box-shadow:0 0 0 120vmax var(--hero-paper);pointer-events:none;transition:box-shadow .5s}
+.portal__grain{position:absolute;inset:0;z-index:2;pointer-events:none;background:url(img/tex-paper.jpg) 0 0/512px;mix-blend-mode:multiply;opacity:.5}
 .zoom{position:absolute;z-index:2;width:min(58vw,980px);aspect-ratio:2000/1609;right:-3vw;top:50%;margin-top:calc(min(58vw,980px) * -0.43);transform-origin:56.15% 44.81%;will-change:transform}
 .zoom-in{position:absolute;inset:0;transform-origin:56.15% 44.81%}
 .zoom img,.zoom svg{position:absolute;inset:0;width:100%;height:100%;max-width:none}

@@ -280,6 +280,7 @@
      .to('.portal .hero__tag, .portal .hero__scroll', { autoAlpha: 0, duration: .05 }, 0)
      .to(zoom, reduced ? { autoAlpha: 0, duration: .25 } : { x: () => zoomTarget(zoom, pin).x, y: () => zoomTarget(zoom, pin).y, scale: () => zoomTarget(zoom, pin).s, ease: 'power3.in', duration: .3 }, .05)
      .to('.portal .mouth', { autoAlpha: 0, duration: .07 }, .2)
+     .to('.portal__grain', { autoAlpha: 0, duration: .12 }, .2)
      .set(zoom, { autoAlpha: 0 }, .36)
      .fromTo('.inside', { scale: 1.35 }, { scale: 1, duration: .34, ease: 'power2.out' }, .06)
      .fromTo('.inside .lyr--ridge', { y: 60 }, { y: 0, duration: .3, ease: 'power2.out' }, .1)
