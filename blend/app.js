@@ -586,5 +586,6 @@
     fdoves.forEach((d, i) => doveFlight(ftl, d, .4 + i * .05, .45, { x: () => hole().hx + fzoom.offsetLeft * 0, y: () => hole().hy, s: .15 }, { x: () => hole().hx + fo[i][0] * vw(), y: () => hole().hy + fo[i][1] * vh() - vh() * .25, s: fo[i][2], ease: 'power1.out' }, [.15, .3]));
   }
 
-  window.addEventListener('load', () => ScrollTrigger.refresh());
+  window.addEventListener('load', () => { window.scrollTo(0, 0); if (lenis) lenis.scrollTo(0, { immediate: true }); ScrollTrigger.refresh(); });
+  window.addEventListener('pageshow', e => { if (e.persisted) { window.scrollTo(0, 0); if (lenis) lenis.scrollTo(0, { immediate: true }); } });
 })();

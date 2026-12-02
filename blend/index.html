@@ -1,6 +1,11 @@
 <!doctype html>
 <html lang="en" data-theme="fresh">
 <head>
+<script>/* always open at the hero: no restored scroll position or #hash jump on refresh */
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+window.scrollTo(0,0);</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kyle Henry Dental &amp; Wellness | Where dentistry meets wellbeing</title>
