@@ -102,6 +102,11 @@
     const card = $('.pc', ptrack); const step = card ? card.getBoundingClientRect().width + 20 : 340;
     ptrack.scrollBy({ left: step * +b.dataset.dir, behavior: 'smooth' });
   }));
+  const rtrack = $('.rev__track');
+  $$('.rev__arrows .arrow').forEach(b => b.addEventListener('click', () => {
+    const card = $('.rq', rtrack); const step = card ? card.getBoundingClientRect().width + 22 : 340;
+    rtrack.scrollBy({ left: step * +b.dataset.dir, behavior: 'smooth' });
+  }));
   const form = $('#form');
   form.addEventListener('submit', e => {
     e.preventDefault();
@@ -559,6 +564,18 @@
   }
   gsap.fromTo('.steps__line', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', ease: 'none', scrollTrigger: { trigger: '.steps-wrap', start: 'top 80%', end: 'top 40%', scrub: true } });
   gsap.from('.pc', { x: 120, opacity: 0, stagger: .07, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.persp__track', start: 'top 85%' } });
+  if (!reduced) {
+    const rt = gsap.timeline({ scrollTrigger: { trigger: '.rev', start: 'top 62%' } });
+    rt.from('.rev__arch', { yPercent: 30, opacity: 0, duration: 1.1, ease: 'expo.out' })
+      .from('.rev__sun', { scale: 0, duration: 1.1, ease: 'back.out(1.6)' }, '<.1')
+      .from('.rev__lady', { yPercent: 45, rotation: -6, duration: 1.3, ease: 'back.out(1.3)' }, '<.15')
+      .from('.rev__badge', { scale: 0, rotation: -60, duration: .9, ease: 'back.out(2.2)' }, '<.4')
+      .from('.rev__note', { opacity: 0, y: 20, rotation: -14, duration: .8, ease: 'back.out(2)' }, '<.2');
+    gsap.to('.rev__badge', { rotation: 4, y: -8, duration: 3, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+    gsap.from('.rq', { x: 140, opacity: 0, stagger: .08, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.rev__track', start: 'top 88%' } });
+    gsap.from('.map', { y: 80, rotation: -8, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.rev__visit', start: 'top 80%' } });
+    gsap.from('.map__pin', { y: -120, opacity: 0, duration: 1, ease: 'bounce.out', delay: .5, scrollTrigger: { trigger: '.rev__visit', start: 'top 80%' } });
+  }
   gsap.from('.fee', { y: 40, opacity: 0, stagger: .08, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.fees__list', start: 'top 85%' } });
 
   /* ================= 11 · FINALE: pull back out through the torn paper ================= */
