@@ -97,8 +97,12 @@
     const f = b.closest('.fee'); const on = !f.classList.contains('open');
     f.classList.toggle('open', on); b.setAttribute('aria-expanded', on); lateRefresh();
   }));
-  const swEl = $('.bp__swirl');
-  if (swEl) gsap.ticker.add(() => { const p = (window.__KH && __KH.bp.p) || 0; swEl.style.setProperty('--sw', Math.min(1, p * 1.12).toFixed(4)); });
+  const swPaths = $$('.bp__swirl path').map(p => ({ el: p, u0: +p.dataset.u0, u1: +p.dataset.u1 }));
+  if (swPaths.length) gsap.ticker.add(() => {
+    const host = $('.bp__tooth'); if (host && host.classList.contains('gl-live')) return;
+    const f = Math.min(1, ((window.__KH && __KH.bp.p) || 0) * 1.12);
+    swPaths.forEach(s => { const k = Math.max(0, Math.min(1, (f - s.u0) / Math.max(1e-4, s.u1 - s.u0))); s.el.style.strokeDashoffset = (1 - k).toFixed(4); });
+  });
   /* ---- auto-scrolling carousels: slow constant drift, arrows nudge one card, pause on hover/touch/focus ---- */
   $$('[data-car]').forEach(car => {
     const track = $('.car__track', car);

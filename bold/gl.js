@@ -6,6 +6,11 @@ const KH = window.__KH || (window.__KH = { bp: { p: 0, step: 0 }, pano: { p: 0 }
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isMob = () => innerWidth < 761;
 const hosts = [...document.querySelectorAll('[data-gl]')];
+const careSec = document.querySelector('.care'), bpSec = document.querySelector('.bp'), toothHost = document.querySelector('[data-gl="tooth"]');
+// fixed layer for the tooth while it floats behind the Treatments cards and travels into the Blueprint
+const fx = document.createElement('div'); fx.className = 'toothfx'; fx.setAttribute('aria-hidden', 'true');
+const placeFx = () => { const a = bpSec && bpSec.parentElement && bpSec.parentElement.classList.contains('pin-spacer') ? bpSec.parentElement : bpSec; if (a && fx.previousElementSibling !== a) a.after(fx); };
+placeFx();
 let R = null;
 
 function init() {
@@ -22,7 +27,7 @@ function init() {
   // if the GPU drops the context (common on laptops after a long scroll), throw this renderer away and build a fresh one
   canvas.addEventListener('webglcontextlost', e => {
     e.preventDefault();
-    hosts.forEach(h => h.classList.remove('gl-live'));
+    hosts.forEach(h => h.classList.remove('gl-live')); fx.style.visibility = 'hidden'; mode = null;
     canvas.remove(); R = null;
     setTimeout(() => { try { init(); } catch (err) {} }, 400);
   }, { once: true });
@@ -107,7 +112,7 @@ function init() {
 }
 
 const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { init(); } }, { rootMargin: '120% 120% 120% 120%' });
-hosts.forEach(h => io.observe(h));
+hosts.forEach(h => io.observe(h)); if (careSec) io.observe(careSec);
 
 const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
 addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = -(e.clientY / innerHeight * 2 - 1); }, { passive: true });
@@ -124,31 +129,76 @@ function visible(el) {
   return r;
 }
 
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const ease = v => v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2;
+const lerp = (a, b, k) => a + (b - a) * k;
+function careRect() {
+  // big, calm, behind the cards: right side on desktop, centred on phones
+  const W = innerWidth, H = innerHeight;
+  if (isMob()) { const S = Math.min(W * 1.5, H * 1.05); return { left: W * .5 - S / 2, top: H * .52 - S / 2, width: S, height: S }; }
+  const S = Math.min(H * 1.55, W * .95); return { left: W * .7 - S / 2, top: H * .55 - S / 2, width: S, height: S };
+}
+let mode = null;
+function moveCanvas(m, host) {
+  if (m === 'fx') { placeFx(); if (R.canvas.parentElement !== fx) fx.appendChild(R.canvas); }
+  else if (R.canvas.parentElement !== host) host.appendChild(R.canvas);
+  if (mode !== m || R.host !== host) { R.w = 0; R.host = host; mode = m; }
+}
 function frame() {
   requestAnimationFrame(frame);
   if (!R) return;
   const now = performance.now(), t = (now - t0) / 1000, dt = Math.min(.05, (now - last) / 1000); last = now;
-  // choose the visible host (tooth wins if both)
-  let host = null, rect = null;
-  for (const h of hosts) { const r = visible(h); if (r) { host = h; rect = r; if (h.dataset.gl === 'tooth') break; } }
-  if (!host) { R.canvas.style.visibility = 'hidden'; return; }
-  if (R.host !== host) { host.appendChild(R.canvas); R.host = host; R.w = 0; }
+  const H = innerHeight, W = innerWidth;
+  const cr = careSec ? careSec.getBoundingClientRect() : null, br = bpSec ? bpSec.getBoundingClientRect() : null;
+  const bpLive = br && br.top <= 1 && br.bottom > 0;
+  const travel = !bpLive && ((cr && cr.bottom > 0 && cr.top < H) || (br && br.top > 1 && br.top < H));
+  let host = null, rect = null, which = null;
+  if (bpLive && toothHost) { host = toothHost; which = 'tooth'; moveCanvas('host', host); }
+  else if (travel && toothHost) { which = 'tooth'; moveCanvas('fx', null); }
+  else {
+    const ih = hosts.find(h => h.dataset.gl === 'implant'); const r = ih && visible(ih);
+    if (r) { host = ih; which = 'implant'; moveCanvas('host', host); }
+  }
+  fx.style.visibility = mode === 'fx' && which ? 'visible' : 'hidden';
+  if (!which) { R.canvas.style.visibility = 'hidden'; return; }
   R.canvas.style.visibility = 'visible';
-  const w = Math.round(host.clientWidth), h = Math.round(host.clientHeight);
-  if (w !== R.w || h !== R.h) { R.renderer.setSize(w, h, false); R.camera.aspect = w / h; R.camera.updateProjectionMatrix(); R.w = w; R.h = h; }
   mouse.sx += (mouse.x - mouse.sx) * .05; mouse.sy += (mouse.y - mouse.sy) * .05;
-  const viewH = 2 * R.camera.position.z * Math.tan(THREE.MathUtils.degToRad(R.camera.fov / 2));
-  const which = host.dataset.gl;
   const { tooth, implant } = R.groups;
   tooth.visible = which === 'tooth'; implant.visible = which === 'implant'; R.swirl.visible = which === 'tooth';
+
+  // size + camera: in the fixed layer, an off-axis frustum makes the tooth render exactly as it would inside a host of `vr`
+  let k = 0, vr = null;
+  if (mode === 'fx') {
+    if (W !== R.w || H !== R.h) { R.renderer.setSize(W, H, false); R.w = W; R.h = H; }
+    const hr = toothHost.getBoundingClientRect();
+    const target = { left: hr.left, top: hr.top, width: hr.width, height: hr.height };
+    k = br ? ease(clamp01((H * .95 - br.top) / (H * .95))) : 0;
+    const c = careRect();
+    vr = { left: lerp(c.left, target.left, k), top: lerp(c.top, target.top, k), width: lerp(c.width, target.width, k), height: lerp(c.height, target.height, k) };
+    R.camera.aspect = vr.width / vr.height;
+    R.camera.setViewOffset(vr.width, vr.height, -vr.left, -vr.top, W, H);
+    R.camera.updateProjectionMatrix();
+    // clip to the Treatments section so the tooth never draws over the panorama above it
+    const clipTop = cr ? Math.max(0, cr.top) : 0;
+    fx.style.clipPath = clipTop > 0 ? `inset(${clipTop}px 0 0 0)` : 'none';
+  } else {
+    const w = Math.round(host.clientWidth), h = Math.round(host.clientHeight);
+    if (w !== R.w || h !== R.h || (R.camera.view && R.camera.view.enabled)) { R.camera.clearViewOffset(); R.renderer.setSize(w, h, false); R.camera.aspect = w / h; R.camera.updateProjectionMatrix(); R.w = w; R.h = h; }
+  }
+  const viewH = 2 * R.camera.position.z * Math.tan(THREE.MathUtils.degToRad(R.camera.fov / 2));
+
   if (which === 'tooth') {
-    const step = KH.bp.step || 0, p = KH.bp.p || 0, k = Math.min(1, dt * 3);
-    st.rx += (TILT[step][0] - st.rx) * k; st.rz += (TILT[step][1] - st.rz) * k; st.s += (TILT[step][2] - st.s) * k;
+    const inBp = mode === 'host';
+    const step = inBp ? (KH.bp.step || 0) : 0, p = inBp ? (KH.bp.p || 0) : 0, kk = Math.min(1, dt * 3);
+    const goal = TILT[step];
+    // while floating in the background: a softer tilt, slower bob; blends into the Blueprint pose as it arrives
+    const float = inBp ? 0 : 1 - k;
+    st.rx += (lerp(goal[0], .22, float) - st.rx) * kk; st.rz += (lerp(goal[1], -.14, float) - st.rz) * kk; st.s += (goal[2] - st.s) * kk;
     tooth.scale.setScalar(viewH * .5 * st.s);
-    tooth.position.set(mouse.sx * .1, Math.sin(t * 1.1) * .06 + .02, 0);
-    tooth.rotation.set(st.rx - mouse.sy * .18, (RM ? 0 : t * .25) + p * Math.PI * 1.6 + mouse.sx * .35, st.rz + Math.sin(t * .7) * .04);
-    // swirl rides with the tooth, draws on with scroll and keeps winding slowly
+    tooth.position.set(mouse.sx * .1 * (1 - float), Math.sin(t * (1.1 - .5 * float)) * (.06 + .08 * float) + .02, 0);
+    tooth.rotation.set(st.rx - mouse.sy * .18 * (1 - float), (RM ? 0 : t * .25) + p * Math.PI * 1.6 + mouse.sx * .35 * (1 - float), st.rz + Math.sin(t * .7) * (.04 + .05 * float));
     R.swF += (Math.min(1, p * 1.12) - R.swF) * Math.min(1, dt * 6);
+    if (!inBp) R.swF = Math.min(R.swF, 0);
     R.setSwirl(RM ? Math.min(1, p * 1.12) : R.swF);
     R.swirl.position.copy(tooth.position); R.swirl.scale.copy(tooth.scale);
     R.swirl.rotation.set(.32 - mouse.sy * .12, (RM ? 0 : -t * .35) - p * Math.PI * 2.2, -.2);
@@ -160,6 +210,7 @@ function frame() {
   }
   R.renderer.render(R.scene, R.camera);
   const ready = which === 'tooth' ? tooth.children.length > 0 : implant.children.length > 0;
-  host.classList.toggle('gl-live', ready);
+  if (toothHost) toothHost.classList.toggle('gl-live', which === 'tooth' ? ready : toothHost.classList.contains('gl-live'));
+  if (host && which === 'implant') host.classList.toggle('gl-live', ready);
 }
 requestAnimationFrame(frame);

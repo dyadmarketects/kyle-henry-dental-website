@@ -372,8 +372,9 @@ path.tex{fill:url(#paperTex);mix-blend-mode:multiply;opacity:.7}
 .bp__disc{position:absolute;inset:13%;border-radius:50%;background:var(--bp-disc);box-shadow:0 40px 80px -30px rgba(0,0,0,.6)}
 .bp__disc::after{content:"";position:absolute;inset:0;border-radius:50%;background:url(img/tex-paper.jpg);background-size:320px;mix-blend-mode:multiply;opacity:.6}
 .bp__tooth{position:absolute;inset:-4%;z-index:3}
-.bp__tooth::before{content:"";position:absolute;inset:0;background:url(img/tooth-still.webp) center/100% no-repeat;transition:opacity .4s}
-.bp__tooth.gl-live::before{opacity:0}
+.bp__still{position:absolute;inset:0;width:100%;height:100%;max-width:none;z-index:1;transition:opacity .4s}
+.bp__swirl--back{z-index:0!important}
+.bp__tooth.gl-live .bp__still{opacity:0}
 .bp__tooth canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
 .bp__pc{position:absolute;z-index:4;width:34%;margin:0;padding:8px 8px 22px;background:var(--paper);border-radius:3px;box-shadow:0 30px 50px -24px rgba(0,0,0,.6);opacity:0;will-change:transform,opacity}
 .bp__pc img{width:100%;aspect-ratio:5/4;object-fit:cover}
@@ -1261,12 +1262,18 @@ body{font-weight:400;letter-spacing:.002em}
 .dr .dr__tear .flaps{position:absolute;inset:0;width:100%;height:100%;max-width:none}
 .dr__popwrap{position:absolute;inset:0;filter:drop-shadow(0 14px 14px rgba(60,10,10,.32))}
 .dr__popmask{position:absolute;left:0;top:-24.88%;width:100%;height:124.88%;-webkit-mask:url(img/dr-mask.png) 0 0/100% 100% no-repeat;mask:url(img/dr-mask.png) 0 0/100% 100% no-repeat}
-.dr__kyle{position:absolute;left:22%;top:17.93%;width:64%;height:auto;max-width:none}
+.dr .dr__tear .dr__kyle{position:absolute;inset:auto;left:22%;top:17.93%;width:64%;height:auto;max-width:none}
 .dr .sticker{z-index:4}
 /* swirl drawn in SVG when the 3D view can't run (old GPU, blocked WebGL); the 3D swirl replaces it when live */
 .bp__swirl{position:absolute;inset:6%;width:88%;height:88%;z-index:2;overflow:visible;pointer-events:none;transform:rotate(-12deg);transition:opacity .4s}
-.bp__swirl path{fill:none;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:calc(1 - var(--sw,0))}
+.bp__swirl path{fill:none;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:1}
 .bp__swirl .sw-core{stroke:#fff;stroke-width:3.6}
 .bp__swirl .sw-glow{stroke:#E01A2B;stroke-width:11;opacity:.4}
 .bp__swirl .sw-b{stroke:#B90F1F;stroke-width:2;opacity:.8}
 .bp__tooth.gl-live .bp__swirl{opacity:0}
+
+/* the travelling 3D tooth: a fixed layer that sits behind the Treatments cards and above the Blueprint background */
+.toothfx{position:fixed;inset:0;z-index:5;pointer-events:none;visibility:hidden}
+.toothfx canvas{position:absolute;inset:0;width:100%;height:100%}
+.care{z-index:auto}
+.care>.wrap{position:relative;z-index:6}
