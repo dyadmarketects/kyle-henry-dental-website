@@ -12,7 +12,7 @@ function init() {
   if (R) return;
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !isMob(), powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !isMob(), powerPreference: 'default' });
   } catch (e) { return; }
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, isMob() ? 1.5 : 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;

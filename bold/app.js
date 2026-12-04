@@ -97,6 +97,8 @@
     const f = b.closest('.fee'); const on = !f.classList.contains('open');
     f.classList.toggle('open', on); b.setAttribute('aria-expanded', on); lateRefresh();
   }));
+  const swEl = $('.bp__swirl');
+  if (swEl) gsap.ticker.add(() => { const p = (window.__KH && __KH.bp.p) || 0; swEl.style.setProperty('--sw', Math.min(1, p * 1.12).toFixed(4)); });
   /* ---- auto-scrolling carousels: slow constant drift, arrows nudge one card, pause on hover/touch/focus ---- */
   $$('[data-car]').forEach(car => {
     const track = $('.car__track', car);
@@ -552,13 +554,11 @@
   }
 
   /* ================= 6 · DR HENRY torn reveal ================= */
-  gsap.timeline({ scrollTrigger: { trigger: '.dr__frame', start: 'top 88%', end: 'top 22%', scrub: reduced ? true : 1 } })
-    .fromTo('.dr__tear', { scale: .1, rotation: -25 }, { scale: 1, rotation: 0, ease: 'power3.out' })
-    .fromTo('.dr__photo', { scale: 1.45 }, { scale: 1, ease: 'power3.out' }, 0)
-    .fromTo('.dr__pop', { scale: 1.45, opacity: 0 }, { scale: 1, ease: 'power3.out' }, 0)
-    .to('.dr__pop', { opacity: 1, duration: .25 }, .62)
-    .fromTo('.dr__pop', { yPercent: 9 }, { yPercent: 0, duration: .38, ease: 'back.out(2.2)' }, .62)
-    .fromTo('.dr__sun', { scale: .3, opacity: 0 }, { scale: 1, opacity: .95, ease: 'power3.out' }, 0);
+  gsap.timeline({ scrollTrigger: { trigger: '.dr__frame', start: 'top 92%', end: 'center 42%', scrub: reduced ? true : 1 } })
+    .fromTo('.dr__tear', { scale: .15, rotation: -18 }, { scale: 1, rotation: 0, duration: .45, ease: 'back.out(1.4)' }, 0)
+    .fromTo('.dr__sun', { scale: 0 }, { scale: 1, duration: .4, ease: 'back.out(1.8)' }, .2)
+    .fromTo('.dr__kyle', { yPercent: 65 }, { yPercent: 0, duration: .5, ease: 'back.out(1.5)' }, .4)
+    .fromTo('.dr .sticker', { scale: 0, rotation: -40 }, { scale: 1, rotation: -8, duration: .3, ease: 'back.out(2.4)' }, .62);
   if (!reduced) gsap.to('.sticker', { rotation: 4, duration: 2.4, yoyo: true, repeat: -1, ease: 'sine.inOut' });
 
   /* ================= 7 · PEOPLE: polaroids settle, then one grows into the next scene ================= */
