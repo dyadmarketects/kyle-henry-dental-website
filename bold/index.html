@@ -587,35 +587,34 @@ window.scrollTo(0,0);</script>
   </div>
 </section>
 
-<!-- ============ 10. PERSPECTIVES (dark textured carousel) ============ -->
-<section class="persp tear" id="perspectives" data-nav="dark" aria-labelledby="persp-h">
+<!-- ============ 10. PERSPECTIVES (video cards, auto-scrolling) ============ -->
+<section class="persp tear" id="perspectives" aria-labelledby="persp-h">
   <div class="grain" aria-hidden="true"></div>
   <img class="persp__speech" src="img/speech.webp" alt="" loading="lazy" width="500" height="317" aria-hidden="true" data-float>
   <div class="wrap">
     <header class="persp__head">
       <div>
         <p class="eyebrow">Perspectives</p>
-        <h2 id="persp-h" class="h2 h2--light">Straight answers <em>from Dr. Henry.</em></h2>
-      </div>
-      <div class="persp__arrows">
-        <button class="arrow" data-dir="-1" aria-label="Previous"><svg viewBox="0 0 16 16"><path d="M12 8H4M7.5 4.5L4 8l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button class="arrow" data-dir="1" aria-label="Next"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <h2 id="persp-h" class="h2">Straight answers <em>from Dr. Henry.</em></h2>
       </div>
     </header>
   </div>
-  <div class="persp__track" tabindex="0" aria-label="Videos and articles">
-    <a class="pc" href="perspectives/"><span class="pc__tag"><i class="play"></i>Dental implants &middot; video</span><h3>Dental Implants Explained: Why They're the Gold Standard for Missing Teeth &amp; Long-Term Jaw Health</h3><p>Dental implants aren't just cosmetic. They're the only tooth replacement that helps preserve your jawbone and restores full structural function.</p><span class="pc__more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
-    <a class="pc" href="perspectives/"><span class="pc__tag"><i class="play"></i>Partial dentures &middot; video</span><h3>Partial Dentures vs Implants vs Bridges: When a Removable Partial Is Actually the Smart Option</h3><p>When people lose one or more teeth, the first concern is often appearance. Missing teeth affect much more than cosmetics.</p><span class="pc__more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
-    <a class="pc pc--hi" href="perspectives/"><span class="pc__tag"><i class="doc"></i>Gum health &middot; patient story</span><h3>Why Expensive Dental Work Fails Without This Foundation: A Real Patient Story</h3><p>Crowns, veneers, bridges and implants restore function and appearance, but there's one foundation they all depend on.</p><span class="pc__more">Read the story <i aria-hidden="true">&rarr;</i></span></a>
-    <a class="pc" href="perspectives/"><span class="pc__tag"><i class="play"></i>Periodontal disease &middot; video</span><h3>Did Your Parents Give You Gum Disease? The Genetic Link Nobody Talks About at the Dentist</h3><p>Most people think gum disease is caused only by poor brushing or skipping dental visits. There's another factor that often goes unnoticed.</p><span class="pc__more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
-    <a class="pc" href="perspectives/"><span class="pc__tag"><i class="play"></i>Bridges &middot; video</span><h3>Dental Bridges Explained: When a Bridge Is the Right Call &amp; What You Need to Know Before You Decide</h3><p>A missing tooth can affect how you chew, speak, and smile, and over time much more than appearance.</p><span class="pc__more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
-    <a class="pc" href="perspectives/"><span class="pc__tag"><i class="play"></i>Periodontal disease &middot; video</span><h3>The Silent Bacteria Destroying Your Gums &amp; Bone Right Now, and How to Stop It</h3><p>Gum disease is one of the top three chronic health conditions in the United States, alongside heart disease and diabetes.</p><span class="pc__more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
-    <a class="pc" href="perspectives/"><span class="pc__tag"><i class="play"></i>Periodontal disease &middot; video</span><h3>Gum Disease Is Destroying Your Jawbone Right Now: Here's How to Stop It Before It's Too Late</h3><p>Healthy gums are just as important as white, straight teeth, and in many cases even more important.</p><span class="pc__more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
-    <span class="pc pc--soon" aria-label="Patient story coming soon"><span class="pc__tag">Patient story</span><h3>Your story could be next.</h3><p>Patient story coming soon.</p></span>
+  <div class="car" data-car>
+    <button class="arrow car__btn car__btn--prev" data-dir="-1" aria-label="Previous"><svg viewBox="0 0 16 16"><path d="M12 8H4M7.5 4.5L4 8l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="persp__track car__track" tabindex="0" aria-label="Videos and articles">
+      <a class="pv c-red" href="#perspectives"><span class="pv-art"><img class="float" src="img/stretch_smile.webp" alt="" loading="lazy"><i class="play" aria-hidden="true"></i></span><span class="pv-k">Dental implants &middot; video</span><b>Dental Implants Explained: Why They're the Gold Standard for Missing Teeth &amp; Long-Term Jaw Health</b><span class="pv-x">Dental implants aren't just cosmetic. They're the only tooth replacement that helps preserve your jawbone and restores full structural function.</span><span class="pv-more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
+      <a class="pv c-yel" href="#perspectives"><span class="pv-art"><img class="bob" src="img/blue_lips_man.webp" alt="" loading="lazy"><i class="play" aria-hidden="true"></i></span><span class="pv-k">Partial dentures &middot; video</span><b>Partial Dentures vs Implants vs Bridges: When a Removable Partial Is Actually the Smart Option</b><span class="pv-x">When people lose one or more teeth, the first concern is often appearance. Missing teeth affect much more than cosmetics.</span><span class="pv-more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
+      <a class="pv c-paper" href="#perspectives"><span class="pv-art"><img class="float b" src="img/red_circle_woman.webp" alt="" loading="lazy"><i class="play" aria-hidden="true"></i></span><span class="pv-k">Periodontal disease &middot; video</span><b>Did Your Parents Give You Gum Disease? The Genetic Link Nobody Talks About at the Dentist</b><span class="pv-x">Most people think gum disease is caused only by poor brushing or skipping dental visits. There's another factor that often goes unnoticed.</span><span class="pv-more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
+      <a class="pv c-gold" href="#perspectives"><span class="pv-art"><img class="bob" src="img/lips_head_woman.webp" alt="" loading="lazy"><i class="play" aria-hidden="true"></i></span><span class="pv-k">Bridges &middot; video</span><b>Dental Bridges Explained: When a Bridge Is the Right Call &amp; What You Need to Know Before You Decide</b><span class="pv-x">A missing tooth can affect how you chew, speak, and smile, and over time much more than appearance.</span><span class="pv-more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
+      <a class="pv c-red" href="#perspectives"><span class="pv-art"><img class="float" src="img/green_lips_man.webp" alt="" loading="lazy"><i class="play" aria-hidden="true"></i></span><span class="pv-k">Gum health &middot; patient story</span><b>Why Expensive Dental Work Fails Without This Foundation: A Real Patient Story</b><span class="pv-x">Crowns, veneers, bridges and implants restore function and appearance, but there's one foundation they all depend on.</span><span class="pv-more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
+      <a class="pv c-yel" href="#perspectives"><span class="pv-art"><img class="float c" src="img/dentist_mouthhead.webp" alt="" loading="lazy"><i class="play" aria-hidden="true"></i></span><span class="pv-k">Periodontal disease &middot; video</span><b>The Silent Bacteria Destroying Your Gums &amp; Bone Right Now, and How to Stop It</b><span class="pv-x">Gum disease is one of the top three chronic health conditions in the United States, alongside heart disease and diabetes.</span><span class="pv-more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
+      <a class="pv c-paper" href="#perspectives"><span class="pv-art"><img class="bob" src="img/mirror_smile.webp" alt="" loading="lazy"><i class="play" aria-hidden="true"></i></span><span class="pv-k">Periodontal disease &middot; video</span><b>Gum Disease Is Destroying Your Jawbone Right Now: Here's How to Stop It Before It's Too Late</b><span class="pv-x">Healthy gums are just as important as white, straight teeth, and in many cases even more important.</span><span class="pv-more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
+    </div>
+    <button class="arrow car__btn car__btn--next" data-dir="1" aria-label="Next"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
   <div class="wrap persp__foot">
     <a class="btn btn--accent" href="#contact">Request a visit <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-    <a class="link link--light" href="perspectives/">See all perspectives <i aria-hidden="true">&rarr;</i></a>
+    <a class="link" href="#perspectives">See all perspectives <i aria-hidden="true">&rarr;</i></a>
   </div>
 </section>
 
@@ -634,13 +633,13 @@ window.scrollTo(0,0);</script>
       <h2 id="rev-h" class="h2">Smiles that <em>say it best.</em></h2>
       <p class="lede">Rated 5.0 on Google by more than 500 patients. Here's what a few of them have to say about their care with Dr. Henry and the team.</p>
       <div class="rev__arrows">
-        <button class="arrow arrow--ink" data-dir="-1" aria-label="Previous review"><svg viewBox="0 0 16 16"><path d="M12 8H4M7.5 4.5L4 8l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button class="arrow arrow--ink" data-dir="1" aria-label="Next review"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <a class="link" href="https://maps.app.goo.gl/yYSRaifga8tqi8a86" target="_blank" rel="noopener">Read all reviews on Google <i aria-hidden="true">&rarr;</i></a>
       </div>
     </div>
   </div>
-  <div class="rev__track" tabindex="0" aria-label="Google reviews">
+  <div class="car" data-car>
+    <button class="arrow car__btn car__btn--prev" data-dir="-1" aria-label="Previous"><svg viewBox="0 0 16 16"><path d="M12 8H4M7.5 4.5L4 8l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="rev__track car__track" tabindex="0" aria-label="Google reviews">
     <figure class="rq"><span class="rq__stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><blockquote>Dr. Henry, Elvia, Kelly, and Karen and Shawna behind the desk have all been so wonderful to me&hellip; I can&rsquo;t see myself ever going to another dentist after being with them!</blockquote><figcaption><b>Julie R.</b><span class="rq__g">Google review</span></figcaption></figure>
     <figure class="rq rq--red"><span class="rq__stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><blockquote>I went in a little nervous about getting my gums contoured to improve my smile, but Dr. Henry immediately put me at ease. He explained everything clearly, including the cost&hellip;</blockquote><figcaption><b>Morgan B.</b><span class="rq__g">Google review</span></figcaption></figure>
     <figure class="rq"><span class="rq__stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><blockquote>Kelly and Dr. Henry are the best! My teeth have never been cleaner and the personal care I always get is far beyond exceptional!</blockquote><figcaption><b>Shannon H.</b><span class="rq__g">Google review</span></figcaption></figure>
@@ -648,6 +647,8 @@ window.scrollTo(0,0);</script>
     <figure class="rq"><span class="rq__stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><blockquote>Treatment received by Dr. Henry and dental tech Kelly was fantastic. Their care and compassion was the best.</blockquote><figcaption><b>Jos&eacute; S.</b><span class="rq__g">Google review</span></figcaption></figure>
     <figure class="rq rq--red"><span class="rq__stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><blockquote>They treat you like family and are also extremely knowledgeable in all areas of dentistry. Who likes going to the dentist? Well, I do&hellip;</blockquote><figcaption><b>Lisa W.</b><span class="rq__g">Google review</span></figcaption></figure>
     <a class="rq rq--qr" href="https://maps.app.goo.gl/yYSRaifga8tqi8a86" target="_blank" rel="noopener"><span class="rq__stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><img src="img/rev-qr.svg" alt="QR code to our Google reviews" width="150" height="150" loading="lazy"><b>Loved your visit?</b><span>Scan or tap to leave us a review on Google.</span></a>
+  </div>
+    <button class="arrow car__btn car__btn--next" data-dir="1" aria-label="Next"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
 
   <div class="wrap rev__visit" id="location">

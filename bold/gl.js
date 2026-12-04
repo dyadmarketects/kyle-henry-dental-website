@@ -19,6 +19,13 @@ function init() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   const canvas = renderer.domElement;
+  // if the GPU drops the context (common on laptops after a long scroll), throw this renderer away and build a fresh one
+  canvas.addEventListener('webglcontextlost', e => {
+    e.preventDefault();
+    hosts.forEach(h => h.classList.remove('gl-live'));
+    canvas.remove(); R = null;
+    setTimeout(() => { try { init(); } catch (err) {} }, 400);
+  }, { once: true });
   canvas.setAttribute('aria-hidden', 'true');
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block';
   const scene = new THREE.Scene();
@@ -152,5 +159,7 @@ function frame() {
     implant.rotation.set(.28 + mouse.sy * -.15, (RM ? 0 : t * .4) + p * Math.PI * 3, .18 + Math.sin(t * .6) * .08);
   }
   R.renderer.render(R.scene, R.camera);
+  const ready = which === 'tooth' ? tooth.children.length > 0 : implant.children.length > 0;
+  host.classList.toggle('gl-live', ready);
 }
 requestAnimationFrame(frame);
