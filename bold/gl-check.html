@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D check · Kyle Henry Dental &amp; Wellness preview</title><meta name="robots" content="noindex">
+<style>
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#FFD12E;color:#17141A}
+main{max-width:720px;margin:48px auto;padding:32px;background:#fff;border-radius:20px;box-shadow:0 30px 60px -30px rgba(0,0,0,.35)}
+h1{margin:0 0 6px;font-size:28px}p{margin:0 0 18px;color:#555}
+table{width:100%;border-collapse:collapse;font-size:15px}td{padding:10px 8px;border-top:1px solid #eee;vertical-align:top}td:first-child{font-weight:600;width:42%}
+.ok{color:#127a3a;font-weight:700}.bad{color:#E01A2B;font-weight:700}
+#verdict{margin-top:22px;padding:16px 18px;border-radius:12px;background:#f6f2ea;font-weight:500}
+</style></head>
+<body><main>
+<h1>3D check</h1>
+<p>Open this page in the browser that isn't showing the 3D tooth. Send a screenshot back if anything is red.</p>
+<table id="t"></table>
+<div id="verdict"></div>
+</main>
+<script>
+const rows=[], add=(k,v,cls='')=>rows.push(`<tr><td>${k}</td><td class="${cls}">${v}</td></tr>`);
+const ua=navigator.userAgent, edge=/Edg\//.test(ua);
+add('Browser', edge ? 'Microsoft Edge ' + (ua.match(/Edg\/([\d.]+)/)||[])[1] : (ua.match(/(Chrome|Firefox|Version)\/[\d.]+/)||[ua])[0] + (/Safari/.test(ua)&&!/Chrome/.test(ua)?' (Safari)':''));
+function probe(type, opts){ try{ const c=document.createElement('canvas'); const g=c.getContext(type, opts); return g; }catch(e){ return null; } }
+const g2=probe('webgl2'), g1=probe('webgl'), hw=probe('webgl2',{failIfMajorPerformanceCaveat:true})||probe('webgl',{failIfMajorPerformanceCaveat:true});
+add('WebGL 2', g2?'available':'not available', g2?'ok':'bad');
+add('WebGL 1', g1?'available':'not available', g1?'ok':'bad');
+add('Graphics card in use', hw?'yes':'no (software only or blocked)', hw?'ok':'bad');
+const g=g2||g1; let renderer='n/a';
+if(g){ const ext=g.getExtension('WEBGL_debug_renderer_info'); renderer=ext?g.getParameter(ext.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER); }
+add('Renderer', renderer);
+add('Screen', `${innerWidth}×${innerHeight} at ${devicePixelRatio}× scaling`);
+document.getElementById('t').innerHTML=rows.join('');
+const soft=/swiftshader|llvmpipe|basic render|microsoft basic|software/i.test(renderer);
+let v;
+if(!g){ v = edge
+  ? 'No 3D available. In Edge open <b>edge://settings/system</b>, turn on <b>“Use graphics acceleration when available”</b>, then click Restart. If it\'s already on, open <b>edge://flags</b>, click <b>Reset all</b>, and restart.'
+  : 'No 3D available. Turn on hardware/graphics acceleration in this browser\'s settings and restart it.'; }
+else if(!hw||soft){ v='3D only runs in software here, so the site uses the backup animation. Turn on graphics acceleration in the browser settings and update your graphics driver.'; }
+else v='3D is working in this browser. If the tooth still looks flat on the site, do a hard refresh (Ctrl+Shift+R).';
+document.getElementById('verdict').innerHTML=v;
+</script></body></html>

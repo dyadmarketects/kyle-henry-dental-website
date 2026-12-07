@@ -474,10 +474,16 @@
     if (!care || !bp || !host) return;
     const layer = document.createElement('div');
     layer.className = 'toothfx toothfx--still'; layer.setAttribute('aria-hidden', 'true');
-    layer.innerHTML = '<img src="img/tooth-still.webp" alt="" width="800" height="800"><span class="tspin"></span>';
+    layer.innerHTML = '<img src="img/tooth-still.webp" alt="" width="800" height="800"><span class="tspin"><span class="tspin__b"></span></span>';
     const img = layer.firstChild, spin = layer.lastChild, hostSpin = $('.bp__spin', host);
     let acc = 0, lastT = 0, waitT = 0;
-    const setFrame = (el, ang) => { const n = 72, f = ((Math.round(ang / (Math.PI * 2) * n) % n) + n) % n; el.style.backgroundPosition = `${(f % 12) / 11 * 100}% ${Math.floor(f / 12) / 5 * 100}%`; };
+    const pos = f => `${(f % 12) / 11 * 100}% ${Math.floor(f / 12) / 5 * 100}%`;
+    // two stacked frames cross-faded by the fractional angle, so 72 frames read as a smooth turn
+    const setFrame = (el, ang) => {
+      const n = 72, x = ((ang / (Math.PI * 2) * n) % n + n) % n, f0 = Math.floor(x), f1 = (f0 + 1) % n, k = x - f0;
+      el.style.backgroundPosition = pos(f0);
+      const b = el.firstChild; if (b) { b.style.backgroundPosition = pos(f1); b.style.opacity = k.toFixed(3); }
+    };
     const anchor = bp.parentElement && bp.parentElement.classList.contains('pin-spacer') ? bp.parentElement : bp;
     anchor.after(layer);
     const clamp01 = v => Math.max(0, Math.min(1, v)), lerp = (a, b, k) => a + (b - a) * k;
@@ -496,7 +502,7 @@
       const near = (() => { const r1 = care.getBoundingClientRect(), r2 = bp.getBoundingClientRect(); return (r1.bottom > 0 && r1.top < innerHeight) || (r2.bottom > 0 && r2.top < innerHeight); })();
       if (live) { waitT = 0; document.documentElement.classList.remove('no3d'); }
       else if (near && (waitT += dt) > 2.5) document.documentElement.classList.add('no3d');
-      if (!reduced) acc += dt * (shown ? .55 : .25);
+      if (!reduced) acc += dt * (shown ? .4 : .22);
       if (!live && hostSpin) setFrame(hostSpin, acc + ((window.__KH && __KH.bp.p) || 0) * Math.PI * 1.6);
       if (live) return hide();
       const H = innerHeight, cr = care.getBoundingClientRect(), br = bp.getBoundingClientRect();

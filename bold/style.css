@@ -1288,3 +1288,5 @@ body{font-weight:400;letter-spacing:.002em}
 .no3d .bp__still,.no3d .toothfx--still img{opacity:0}
 .toothfx--still .tspin{will-change:transform}
 .bp__tooth.fx-travel .bp__spin{opacity:0}
+.tspin__b{position:absolute;inset:0;background:inherit;background-size:1200% 600%;opacity:0}
+.no3d .tspin__b{background-image:url(img/tooth-spin.webp)}
