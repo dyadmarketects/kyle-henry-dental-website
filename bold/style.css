@@ -1277,3 +1277,6 @@ body{font-weight:400;letter-spacing:.002em}
 .toothfx canvas{position:absolute;inset:0;width:100%;height:100%}
 .care{z-index:auto}
 .care>.wrap{position:relative;z-index:6}
+
+.toothfx--still img{position:absolute;left:0;top:0;max-width:none;will-change:transform;transform-origin:50% 50%}
+.bp__tooth.fx-travel .bp__still,.bp__tooth.fx-travel .bp__swirl{opacity:0;transition:none}

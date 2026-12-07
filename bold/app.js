@@ -468,6 +468,42 @@
   }));
   if (!reduced) gsap.to('.bp__spark', { rotation: 90, scale: .7, duration: 2.6, yoyo: true, repeat: -1, ease: 'sine.inOut' });
 
+  /* ---- still-image twin of the travelling 3D tooth, for browsers where the 3D view can't run (or before it loads) ---- */
+  (() => {
+    const care = $('.care'), bp = $('.bp'), host = $('.bp__tooth');
+    if (!care || !bp || !host) return;
+    const layer = document.createElement('div');
+    layer.className = 'toothfx toothfx--still'; layer.setAttribute('aria-hidden', 'true');
+    layer.innerHTML = '<img src="img/tooth-still.webp" alt="" width="800" height="800">';
+    const img = layer.firstChild;
+    const anchor = bp.parentElement && bp.parentElement.classList.contains('pin-spacer') ? bp.parentElement : bp;
+    anchor.after(layer);
+    const clamp01 = v => Math.max(0, Math.min(1, v)), lerp = (a, b, k) => a + (b - a) * k;
+    const ease = v => v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2;
+    const careRect = () => {
+      const W = innerWidth, H = innerHeight;
+      if (isMob()) { const S = Math.min(W * 1.5, H * 1.05); return { l: W * .5 - S / 2, t: H * .52 - S / 2, s: S }; }
+      const S = Math.min(H * 1.55, W * .95); return { l: W * .7 - S / 2, t: H * .55 - S / 2, s: S };
+    };
+    let shown = false;
+    const hide = () => { if (shown) { layer.style.visibility = 'hidden'; host.classList.remove('fx-travel'); shown = false; } };
+    gsap.ticker.add(time => {
+      if (host.classList.contains('gl-live')) return hide();
+      const H = innerHeight, cr = care.getBoundingClientRect(), br = bp.getBoundingClientRect();
+      const bpLive = br.top <= 1 && br.bottom > 0;
+      const travel = !bpLive && ((cr.bottom > 0 && cr.top < H) || (br.top > 1 && br.top < H));
+      if (!travel) return hide();
+      const hr = host.getBoundingClientRect(), c = careRect();
+      const k = ease(clamp01((H * .95 - br.top) / (H * .95))), f = 1 - k;
+      const s = lerp(c.s, hr.width, k), l = lerp(c.l, hr.left, k), t = lerp(c.t, hr.top, k);
+      const bob = reduced ? 0 : Math.sin(time * .9) * 14 * f, sway = reduced ? 0 : Math.sin(time * .5) * 7 * f;
+      img.style.width = img.style.height = s + 'px';
+      img.style.transform = `translate3d(${l}px,${t + bob}px,0) rotate(${sway - 8 * f}deg)`;
+      layer.style.clipPath = cr.top > 0 ? `inset(${cr.top}px 0 0 0)` : 'none';
+      if (!shown) { layer.style.visibility = 'visible'; host.classList.add('fx-travel'); shown = true; }
+    });
+  })();
+
   /* ================= 5 · LIGHTS ON ================= */
   const lsec = $('.light'), cv = $('.light__cv'), ctx = cv.getContext('2d');
   const glowEl = $('.light__glow'), washEl = $('.light__wash'), kick = $('.light__kicker'), lcta = $('.light__cta'), tint = $('.light__tint');
