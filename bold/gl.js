@@ -196,7 +196,8 @@ function frame() {
     st.rx += (lerp(goal[0], .22, float) - st.rx) * kk; st.rz += (lerp(goal[1], -.14, float) - st.rz) * kk; st.s += (goal[2] - st.s) * kk;
     tooth.scale.setScalar(viewH * .5 * st.s);
     tooth.position.set(mouse.sx * .1 * (1 - float), Math.sin(t * (1.1 - .5 * float)) * (.06 + .08 * float) + .02, 0);
-    tooth.rotation.set(st.rx - mouse.sy * .18 * (1 - float), (RM ? 0 : t * .25) + p * Math.PI * 1.6 + mouse.sx * .35 * (1 - float), st.rz + Math.sin(t * .7) * (.04 + .05 * float));
+    R.spin = (R.spin || 0) + dt * lerp(.25, .55, float);
+    tooth.rotation.set(st.rx - mouse.sy * .18 * (1 - float), (RM ? 0 : R.spin) + p * Math.PI * 1.6 + mouse.sx * .35 * (1 - float), st.rz + Math.sin(t * .7) * (.04 + .05 * float));
     R.swF += (Math.min(1, p * 1.12) - R.swF) * Math.min(1, dt * 6);
     if (!inBp) R.swF = Math.min(R.swF, 0);
     R.setSwirl(RM ? Math.min(1, p * 1.12) : R.swF);

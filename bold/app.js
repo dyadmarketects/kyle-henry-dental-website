@@ -474,8 +474,10 @@
     if (!care || !bp || !host) return;
     const layer = document.createElement('div');
     layer.className = 'toothfx toothfx--still'; layer.setAttribute('aria-hidden', 'true');
-    layer.innerHTML = '<img src="img/tooth-still.webp" alt="" width="800" height="800">';
-    const img = layer.firstChild;
+    layer.innerHTML = '<img src="img/tooth-still.webp" alt="" width="800" height="800"><span class="tspin"></span>';
+    const img = layer.firstChild, spin = layer.lastChild, hostSpin = $('.bp__spin', host);
+    let acc = 0, lastT = 0, waitT = 0;
+    const setFrame = (el, ang) => { const n = 72, f = ((Math.round(ang / (Math.PI * 2) * n) % n) + n) % n; el.style.backgroundPosition = `${(f % 12) / 11 * 100}% ${Math.floor(f / 12) / 5 * 100}%`; };
     const anchor = bp.parentElement && bp.parentElement.classList.contains('pin-spacer') ? bp.parentElement : bp;
     anchor.after(layer);
     const clamp01 = v => Math.max(0, Math.min(1, v)), lerp = (a, b, k) => a + (b - a) * k;
@@ -488,7 +490,15 @@
     let shown = false;
     const hide = () => { if (shown) { layer.style.visibility = 'hidden'; host.classList.remove('fx-travel'); shown = false; } };
     gsap.ticker.add(time => {
-      if (host.classList.contains('gl-live')) return hide();
+      const dt = Math.min(.05, time - lastT); lastT = time;
+      const live = host.classList.contains('gl-live');
+      // no 3D after a few seconds on screen: switch the still tooth for the pre-rendered spinning one
+      const near = (() => { const r1 = care.getBoundingClientRect(), r2 = bp.getBoundingClientRect(); return (r1.bottom > 0 && r1.top < innerHeight) || (r2.bottom > 0 && r2.top < innerHeight); })();
+      if (live) { waitT = 0; document.documentElement.classList.remove('no3d'); }
+      else if (near && (waitT += dt) > 2.5) document.documentElement.classList.add('no3d');
+      if (!reduced) acc += dt * (shown ? .55 : .25);
+      if (!live && hostSpin) setFrame(hostSpin, acc + ((window.__KH && __KH.bp.p) || 0) * Math.PI * 1.6);
+      if (live) return hide();
       const H = innerHeight, cr = care.getBoundingClientRect(), br = bp.getBoundingClientRect();
       const bpLive = br.top <= 1 && br.bottom > 0;
       const travel = !bpLive && ((cr.bottom > 0 && cr.top < H) || (br.top > 1 && br.top < H));
@@ -499,6 +509,9 @@
       const bob = reduced ? 0 : Math.sin(time * .9) * 14 * f, sway = reduced ? 0 : Math.sin(time * .5) * 7 * f;
       img.style.width = img.style.height = s + 'px';
       img.style.transform = `translate3d(${l}px,${t + bob}px,0) rotate(${sway - 8 * f}deg)`;
+      const ss = s * .625; spin.style.width = spin.style.height = ss + 'px';
+      spin.style.transform = `translate3d(${l + (s - ss) / 2}px,${t + (s - ss) / 2 + bob}px,0) rotate(${sway * .6}deg)`;
+      setFrame(spin, acc);
       layer.style.clipPath = cr.top > 0 ? `inset(${cr.top}px 0 0 0)` : 'none';
       if (!shown) { layer.style.visibility = 'visible'; host.classList.add('fx-travel'); shown = true; }
     });

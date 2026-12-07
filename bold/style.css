@@ -1280,3 +1280,11 @@ body{font-weight:400;letter-spacing:.002em}
 
 .toothfx--still img{position:absolute;left:0;top:0;max-width:none;will-change:transform;transform-origin:50% 50%}
 .bp__tooth.fx-travel .bp__still,.bp__tooth.fx-travel .bp__swirl{opacity:0;transition:none}
+
+/* pre-rendered spinning tooth (72 frames) used only when the 3D view can't run */
+.tspin{position:absolute;left:0;top:0;display:none;background:0 0/1200% 600% no-repeat;pointer-events:none}
+.no3d .tspin{display:block;background-image:url(img/tooth-spin.webp)}
+.bp__spin{left:18.75%;top:18.75%;width:62.5%;height:62.5%;z-index:1}
+.no3d .bp__still,.no3d .toothfx--still img{opacity:0}
+.toothfx--still .tspin{will-change:transform}
+.bp__tooth.fx-travel .bp__spin{opacity:0}
